@@ -8,12 +8,16 @@ public abstract class Piece implements Serializable {
     protected int x;
     protected int y;
     protected boolean isWhite;
+    protected boolean hasMoved = false;
 
     public Piece(int x, int y, boolean isWhite) {
         this.x = x;
         this.y = y;
         this.isWhite = isWhite;
     }
+
+    public boolean hasMoved() { return hasMoved; }
+    public void setHasMoved(boolean hasMoved) { this.hasMoved = hasMoved; }
 
     public int getX() { return x; }
     public int getY() { return y; }

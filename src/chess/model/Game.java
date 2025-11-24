@@ -66,18 +66,63 @@ public class Game implements Serializable {
         
         if (piece == null) return false;
         if (piece.isWhite() != isWhiteTurn) return false;
+        
+        // Basic validation (includes geometry and path clear for castling)
         if (!piece.isValidMove(board, endX, endY)) return false;
 
-        // Execute Move tentatively
+        boolean isCastling = false;
+        Piece rook = null;
+        int rookStartX = -1;
+        int rookEndX = -1;
+
+        // Castling specific checks
+        if (piece instanceof King && Math.abs(startX - endX) == 2) {
+            isCastling = true;
+            
+            // 1. Cannot castle out of check
+            if (isInCheck(isWhiteTurn)) return false;
+            
+            // 2. Cannot pass through check
+            int midX = (startX + endX) / 2;
+            if (isSquareUnderAttack(midX, startY, isWhiteTurn)) return false;
+            
+            // 3. Cannot castle into check (checked effectively by final isInCheck, but explicit here)
+            if (isSquareUnderAttack(endX, endY, isWhiteTurn)) return false;
+
+            // Identify Rook for move
+            rookStartX = (endX > startX) ? 7 : 0;
+            rookEndX = (endX > startX) ? endX - 1 : endX + 1;
+            rook = board.getPieceAt(rookStartX, startY);
+        }
+
+        // Capture state for undo
         Piece captured = board.getPieceAt(endX, endY);
+        boolean originalHasMoved = piece.hasMoved();
+        boolean rookOriginalHasMoved = (rook != null) ? rook.hasMoved() : false;
+
+        // Execute Move tentatively
         board.setPieceAt(endX, endY, piece);
         board.removePieceAt(startX, startY);
+        piece.setHasMoved(true);
+
+        if (isCastling) {
+            board.setPieceAt(rookEndX, startY, rook);
+            board.removePieceAt(rookStartX, startY);
+            rook.setHasMoved(true);
+        }
         
         // Check if this move leaves the king in check
         if (isInCheck(isWhiteTurn)) {
             // Undo move
             board.setPieceAt(startX, startY, piece);
             board.setPieceAt(endX, endY, captured);
+            piece.setHasMoved(originalHasMoved);
+            
+            if (isCastling) {
+                board.setPieceAt(rookStartX, startY, rook);
+                board.removePieceAt(rookEndX, startY); // Clear the square where rook tentatively moved
+                rook.setHasMoved(rookOriginalHasMoved);
+            }
             return false;
         }
         
@@ -104,13 +149,39 @@ public class Game implements Serializable {
 
         if (kingX == -1) return false; // Should not happen
 
-        // Check if any opponent piece can attack the king
+        return isSquareUnderAttack(kingX, kingY, isWhite);
+    }
+
+    public boolean isSquareUnderAttack(int x, int y, boolean isWhiteTarget) {
         for (int i = 0; i < 8; i++) {
             for (int j = 0; j < 8; j++) {
                 Piece p = board.getPieceAt(i, j);
-                if (p != null && p.isWhite() != isWhite) {
-                    if (p.isValidMove(board, kingX, kingY)) {
-                        return true;
+                if (p != null && p.isWhite() != isWhiteTarget) {
+                    if (p instanceof Pawn) {
+                        // Pawn attacks diagonals
+                        int direction = p.isWhite() ? -1 : 1; // White attacks up (-1), Black down (+1)
+                        // Attack squares are x +/- 1, y + direction
+                        if (p.getY() + direction == y && Math.abs(p.getX() - x) == 1) {
+                            return true;
+                        }
+                    } else {
+                        // For other pieces, if they can move to the square, they are attacking it
+                        // Note: This assumes isValidMove handles "path clear" logic correctly, which it does.
+                        // It also handles "cannot capture own piece", but here we are checking attack on empty square or friendly square (if King moves there)
+                        // actually isValidMove returns false if target has friend.
+                        // But here we want to know if it attacks the SQUARE.
+                        // If the square has a piece of the same color as attacker, isValidMove returns false.
+                        // But for isSquareUnderAttack, we want to know if it is threatened.
+                        // So we temporarily empty the square if it has a piece? No, that's complex.
+                        // Let's look at isCommonValidMove logic.
+                        // It blocks friendly fire.
+                        // BUT checking if a square is attacked usually implies "can I capture there?"
+                        // If the square is empty (e.g. passing square for castling), isValidMove works.
+                        // If the square has the King (checking check), King is enemy of attacker, so isValidMove works.
+                        // So simply:
+                        if (p.isValidMove(board, x, y)) {
+                            return true;
+                        }
                     }
                 }
             }

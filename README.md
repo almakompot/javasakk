@@ -27,11 +27,11 @@ The project follows the MVC (Model-View-Controller) pattern:
 
 ## How to Run
 
-Compile the source code and run the `ChessFrame` (assuming it contains the main method, or check for the entry point).
+Compile the source code and run the `GameController`.
 
 ```bash
 javac src/chess/**/*.java
-java -cp src chess.view.ChessFrame
+java -cp src chess.controller.GameController
 ```
 *(Note: You may need to adjust the classpath depending on your setup)*
 

@@ -15,7 +15,25 @@ public class King extends Piece {
         int dy = Math.abs(y - endY);
 
         // One square in any direction
-        return dx <= 1 && dy <= 1;
+        if (dx <= 1 && dy <= 1) {
+            return true;
+        }
+
+        // Castling
+        if (!hasMoved && dy == 0 && dx == 2) {
+            // Determine direction and rook position
+            int direction = (endX - x) > 0 ? 1 : -1;
+            int rookX = (direction == 1) ? 7 : 0;
+            
+            // Check rook
+            Piece p = board.getPieceAt(rookX, y);
+            if (p instanceof Rook && !p.hasMoved() && p.isWhite() == isWhite) {
+                // Check if path to rook is clear (squares between king and rook)
+                return board.isPathClear(x, y, rookX, y);
+            }
+        }
+
+        return false;
     }
 
     @Override
