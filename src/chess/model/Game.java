@@ -68,15 +68,53 @@ public class Game implements Serializable {
         if (piece.isWhite() != isWhiteTurn) return false;
         if (!piece.isValidMove(board, endX, endY)) return false;
 
-        // Execute Move
+        // Execute Move tentatively
         Piece captured = board.getPieceAt(endX, endY);
         board.setPieceAt(endX, endY, piece);
         board.removePieceAt(startX, startY);
+        
+        // Check if this move leaves the king in check
+        if (isInCheck(isWhiteTurn)) {
+            // Undo move
+            board.setPieceAt(startX, startY, piece);
+            board.setPieceAt(endX, endY, captured);
+            return false;
+        }
         
         Move move = new Move(startX, startY, endX, endY, captured);
         moveHistory.push(move);
         
         isWhiteTurn = !isWhiteTurn;
         return true;
+    }
+
+    public boolean isInCheck(boolean isWhite) {
+        // Find King
+        int kingX = -1, kingY = -1;
+        for (int i = 0; i < 8; i++) {
+            for (int j = 0; j < 8; j++) {
+                Piece p = board.getPieceAt(i, j);
+                if (p != null && p instanceof King && p.isWhite() == isWhite) {
+                    kingX = p.getX();
+                    kingY = p.getY();
+                    break;
+                }
+            }
+        }
+
+        if (kingX == -1) return false; // Should not happen
+
+        // Check if any opponent piece can attack the king
+        for (int i = 0; i < 8; i++) {
+            for (int j = 0; j < 8; j++) {
+                Piece p = board.getPieceAt(i, j);
+                if (p != null && p.isWhite() != isWhite) {
+                    if (p.isValidMove(board, kingX, kingY)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 }
