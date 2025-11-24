@@ -1,0 +1,9 @@
+# Ignore files with no extension
+*
+!*/
+!*.*
+!.gitignore
+
+# Ignore specific file types
+*.class
+*.properties
