@@ -62,6 +62,10 @@ public class Game implements Serializable {
     }
 
     public boolean makeMove(int startX, int startY, int endX, int endY) {
+        return attemptMove(startX, startY, endX, endY, true);
+    }
+
+    private boolean attemptMove(int startX, int startY, int endX, int endY, boolean commit) {
         Piece piece = board.getPieceAt(startX, startY);
         
         if (piece == null) return false;
@@ -120,17 +124,62 @@ public class Game implements Serializable {
             
             if (isCastling) {
                 board.setPieceAt(rookStartX, startY, rook);
-                board.removePieceAt(rookEndX, startY); // Clear the square where rook tentatively moved
+                board.removePieceAt(rookEndX, startY);
                 rook.setHasMoved(rookOriginalHasMoved);
             }
             return false;
         }
         
-        Move move = new Move(startX, startY, endX, endY, captured);
-        moveHistory.push(move);
-        
-        isWhiteTurn = !isWhiteTurn;
+        if (commit) {
+            Move move = new Move(startX, startY, endX, endY, captured);
+            // Check if the move puts the opponent in check
+            if (isInCheck(!isWhiteTurn)) {
+                move.setCheck(true);
+            }
+            moveHistory.push(move);
+            isWhiteTurn = !isWhiteTurn;
+        } else {
+            // Undo move if not committing
+            board.setPieceAt(startX, startY, piece);
+            board.setPieceAt(endX, endY, captured);
+            piece.setHasMoved(originalHasMoved);
+            
+            if (isCastling) {
+                board.setPieceAt(rookStartX, startY, rook);
+                board.removePieceAt(rookEndX, startY);
+                rook.setHasMoved(rookOriginalHasMoved);
+            }
+        }
         return true;
+    }
+
+    public boolean hasLegalMoves(boolean isWhite) {
+        for (int startX = 0; startX < 8; startX++) {
+            for (int startY = 0; startY < 8; startY++) {
+                Piece p = board.getPieceAt(startX, startY);
+                if (p != null && p.isWhite() == isWhite) {
+                    for (int endX = 0; endX < 8; endX++) {
+                        for (int endY = 0; endY < 8; endY++) {
+                            // Try all possible moves.
+                            // attemptMove handles validation and check constraints
+                            // We pass commit=false to just check validity
+                            if (attemptMove(startX, startY, endX, endY, false)) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean isCheckmate() {
+        return isInCheck(isWhiteTurn) && !hasLegalMoves(isWhiteTurn);
+    }
+
+    public boolean isStalemate() {
+        return !isInCheck(isWhiteTurn) && !hasLegalMoves(isWhiteTurn);
     }
 
     public boolean isInCheck(boolean isWhite) {

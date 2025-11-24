@@ -7,6 +7,8 @@ import chess.view.ChessFrame;
 
 import javax.swing.*;
 import java.io.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class GameController implements BoardPanel.MoveListener {
     private Game game;
@@ -52,12 +54,44 @@ public class GameController implements BoardPanel.MoveListener {
         if (success) {
             updateBoardOrientation();
             view.refresh();
-            
-            // Basic Check/Checkmate detection could go here,
-            // but for now we just update the view.
+            checkGameState();
         } else {
             // Invalid move - maybe play a sound or just do nothing (standard chess GUI behavior)
             // view.showMessage("Invalid Move");
+        }
+    }
+
+    private void checkGameState() {
+        if (game.isCheckmate()) {
+            String winner = game.isWhiteTurn() ? "Black" : "White";
+            String message = "Checkmate! " + winner + " wins!";
+            view.showMessage(message);
+            autoSaveGame(winner + "_won");
+            startNewGame();
+        } else if (game.isStalemate()) {
+            view.showMessage("Stalemate! It's a Draw!");
+            autoSaveGame("Draw");
+            startNewGame();
+        }
+    }
+
+    private void autoSaveGame(String suffix) {
+        File gamesDir = new File("games");
+        if (!gamesDir.exists()) {
+            gamesDir.mkdirs();
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
+        String timestamp = now.format(formatter);
+        
+        String filename = timestamp + "_" + suffix;
+        File file = new File(gamesDir, filename);
+
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(file))) {
+            oos.writeObject(game);
+        } catch (IOException e) {
+            e.printStackTrace(); // Log silently or show error if critical
         }
     }
 
@@ -97,6 +131,7 @@ public class GameController implements BoardPanel.MoveListener {
                 view.refresh();
                 
                 view.showMessage("Game Loaded Successfully!");
+                checkGameState();
             } catch (IOException | ClassNotFoundException e) {
                 view.showMessage("Error loading game: " + e.getMessage());
                 e.printStackTrace();

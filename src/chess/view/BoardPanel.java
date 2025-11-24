@@ -64,12 +64,18 @@ public class BoardPanel extends JPanel {
                 repaint();
             }
         } else {
-            // Try to move
-            if (selectedSquare.x == x && selectedSquare.y == y) {
-                // Deselect if clicking same square
-                selectedSquare = null;
+            // Check if clicking on another friendly piece (Switch Selection)
+            Piece p = game.getBoard().getPieceAt(x, y);
+            if (p != null && p.isWhite() == game.isWhiteTurn()) {
+                if (selectedSquare.x == x && selectedSquare.y == y) {
+                    // Clicked same piece -> Deselect
+                    selectedSquare = null;
+                } else {
+                    // Clicked different friendly piece -> Switch selection
+                    selectedSquare = new Point(x, y);
+                }
             } else {
-                // Notify listeners (Controller)
+                // Try to move to empty square or capture enemy
                 for (MoveListener l : listeners) {
                     l.onMoveRequest(selectedSquare.x, selectedSquare.y, x, y);
                 }
