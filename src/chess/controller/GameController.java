@@ -1,6 +1,7 @@
 package chess.controller;
 
 import chess.model.Game;
+import chess.util.Settings;
 import chess.view.BoardPanel;
 import chess.view.ChessFrame;
 
@@ -10,15 +11,35 @@ import java.io.*;
 public class GameController implements BoardPanel.MoveListener {
     private Game game;
     private ChessFrame view;
+    private Settings settings;
 
     public GameController() {
+        this.settings = new Settings();
         this.game = new Game();
         this.view = new ChessFrame();
         
         // Link everything
         this.view.setController(this);
+        updateBoardOrientation();
         this.view.setVisible(true);
         this.view.refresh();
+    }
+
+    public Settings getSettings() {
+        return settings;
+    }
+
+    public void toggleAutoFlip() {
+        settings.setAutoFlip(!settings.isAutoFlip());
+        updateBoardOrientation();
+    }
+
+    private void updateBoardOrientation() {
+        if (settings.isAutoFlip()) {
+            view.getBoardPanel().setFlipped(!game.isWhiteTurn());
+        } else {
+            view.getBoardPanel().setFlipped(false);
+        }
     }
 
     public Game getGame() {
@@ -29,9 +50,10 @@ public class GameController implements BoardPanel.MoveListener {
     public void onMoveRequest(int startX, int startY, int endX, int endY) {
         boolean success = game.makeMove(startX, startY, endX, endY);
         if (success) {
+            updateBoardOrientation();
             view.refresh();
             
-            // Basic Check/Checkmate detection could go here, 
+            // Basic Check/Checkmate detection could go here,
             // but for now we just update the view.
         } else {
             // Invalid move - maybe play a sound or just do nothing (standard chess GUI behavior)
@@ -41,6 +63,7 @@ public class GameController implements BoardPanel.MoveListener {
 
     public void startNewGame() {
         game.resetBoard();
+        updateBoardOrientation();
         view.refresh();
     }
 
@@ -69,6 +92,7 @@ public class GameController implements BoardPanel.MoveListener {
                 view.dispose(); // Close old window
                 view = new ChessFrame(); // Create new one
                 view.setController(this);
+                updateBoardOrientation();
                 view.setVisible(true);
                 view.refresh();
                 

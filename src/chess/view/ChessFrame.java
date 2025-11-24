@@ -38,6 +38,18 @@ public class ChessFrame extends JFrame {
         fileMenu.addSeparator();
         fileMenu.add(exitItem);
         menuBar.add(fileMenu);
+
+        JMenu settingsMenu = new JMenu("Settings");
+        JCheckBoxMenuItem autoFlipItem = new JCheckBoxMenuItem("Auto Flip Board");
+        
+        // We'll set the action listener when the controller is set,
+        // but here we can just define the component.
+        // Actually, we can use a lambda that delegates to the controller field
+        // since 'controller' will be set by the time the user clicks this.
+        autoFlipItem.addActionListener(e -> controller.toggleAutoFlip());
+        
+        settingsMenu.add(autoFlipItem);
+        menuBar.add(settingsMenu);
         
         setJMenuBar(menuBar);
     }
@@ -53,6 +65,22 @@ public class ChessFrame extends JFrame {
         add(boardPanel, BorderLayout.CENTER);
         add(historyPanel, BorderLayout.EAST);
         
+        // Initialize UI state from settings
+        JMenuBar mb = getJMenuBar();
+        if (mb != null) {
+            for (int i = 0; i < mb.getMenuCount(); i++) {
+                JMenu m = mb.getMenu(i);
+                if ("Settings".equals(m.getText())) {
+                    for (int j = 0; j < m.getItemCount(); j++) {
+                        JMenuItem item = m.getItem(j);
+                        if ("Auto Flip Board".equals(item.getText())) {
+                            item.setSelected(controller.getSettings().isAutoFlip());
+                        }
+                    }
+                }
+            }
+        }
+
         pack();
         setLocationRelativeTo(null);
     }

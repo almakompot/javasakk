@@ -15,6 +15,7 @@ public class BoardPanel extends JPanel {
     private Game game;
     private int tileSize = 60;
     private Point selectedSquare = null;
+    private boolean isFlipped = false;
     private List<MoveListener> listeners = new ArrayList<>();
 
     public interface MoveListener {
@@ -37,11 +38,23 @@ public class BoardPanel extends JPanel {
         listeners.add(listener);
     }
 
-    private void handleMouseClick(int pixelX, int pixelY) {
-        int x = pixelX / tileSize;
-        int y = pixelY / tileSize;
+    public void setFlipped(boolean flipped) {
+        this.isFlipped = flipped;
+        repaint();
+    }
 
-        if (x < 0 || x > 7 || y < 0 || y > 7) return;
+    private int transformToBoard(int screenCoord) {
+        return isFlipped ? 7 - screenCoord : screenCoord;
+    }
+
+    private void handleMouseClick(int pixelX, int pixelY) {
+        int screenCol = pixelX / tileSize;
+        int screenRow = pixelY / tileSize;
+
+        if (screenCol < 0 || screenCol > 7 || screenRow < 0 || screenRow > 7) return;
+
+        int x = transformToBoard(screenCol);
+        int y = transformToBoard(screenRow);
 
         if (selectedSquare == null) {
             // Select a piece
@@ -72,19 +85,23 @@ public class BoardPanel extends JPanel {
         Graphics2D g2 = (Graphics2D) g;
         
         // Draw Board
-        for (int row = 0; row < 8; row++) {
-            for (int col = 0; col < 8; col++) {
-                if ((row + col) % 2 == 0) {
+        for (int screenRow = 0; screenRow < 8; screenRow++) {
+            for (int screenCol = 0; screenCol < 8; screenCol++) {
+                int boardRow = transformToBoard(screenRow);
+                int boardCol = transformToBoard(screenCol);
+
+                // Color depends on logical board position to maintain checkerboard pattern correctly
+                if ((boardRow + boardCol) % 2 == 0) {
                     g2.setColor(new Color(238, 238, 210)); // Light
                 } else {
                     g2.setColor(new Color(118, 150, 86)); // Dark
                 }
-                g2.fillRect(col * tileSize, row * tileSize, tileSize, tileSize);
+                g2.fillRect(screenCol * tileSize, screenRow * tileSize, tileSize, tileSize);
                 
                 // Highlight selection
-                if (selectedSquare != null && selectedSquare.x == col && selectedSquare.y == row) {
+                if (selectedSquare != null && selectedSquare.x == boardCol && selectedSquare.y == boardRow) {
                     g2.setColor(new Color(255, 255, 0, 100));
-                    g2.fillRect(col * tileSize, row * tileSize, tileSize, tileSize);
+                    g2.fillRect(screenCol * tileSize, screenRow * tileSize, tileSize, tileSize);
                 }
             }
         }
@@ -92,11 +109,14 @@ public class BoardPanel extends JPanel {
         // Draw Pieces
         g2.setFont(new Font("Serif", Font.BOLD, tileSize - 10));
         Board board = game.getBoard();
-        for (int row = 0; row < 8; row++) {
-            for (int col = 0; col < 8; col++) {
-                Piece p = board.getPieceAt(col, row);
+        for (int screenRow = 0; screenRow < 8; screenRow++) {
+            for (int screenCol = 0; screenCol < 8; screenCol++) {
+                int boardRow = transformToBoard(screenRow);
+                int boardCol = transformToBoard(screenCol);
+                
+                Piece p = board.getPieceAt(boardCol, boardRow);
                 if (p != null) {
-                    drawPiece(g2, p, col, row);
+                    drawPiece(g2, p, screenCol, screenRow);
                 }
             }
         }
