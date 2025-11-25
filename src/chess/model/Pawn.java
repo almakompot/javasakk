@@ -30,7 +30,26 @@ public class Pawn extends Piece {
         }
         // Capture
         else if (Math.abs(endX - x) == 1 && endY == y + direction) {
-            return dest != null && dest.isWhite() != this.isWhite;
+            // Standard Capture
+            if (dest != null) {
+                return dest.isWhite() != this.isWhite;
+            }
+            // En Passant
+            else {
+                Move lastMove = board.getLastMove();
+                if (lastMove != null) {
+                    Piece lastMovedPiece = board.getPieceAt(lastMove.getEndX(), lastMove.getEndY());
+                    if (lastMovedPiece != null && lastMovedPiece.getType().equals("Pawn")) {
+                        // Check if last move was a double step
+                        if (Math.abs(lastMove.getStartY() - lastMove.getEndY()) == 2) {
+                            // Check if it landed adjacent to this pawn
+                            if (lastMove.getEndX() == endX && lastMove.getEndY() == y) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         return false;

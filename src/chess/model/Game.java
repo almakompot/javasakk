@@ -70,11 +70,20 @@ public class Game implements Serializable {
 
         // Execute Move
         Piece captured = board.getPieceAt(endX, endY);
+        
+        // Check for En Passant Capture
+        if (piece.getType().equals("Pawn") && captured == null && startX != endX) {
+             // It's a diagonal move to an empty square by a pawn -> En Passant
+             // The captured pawn is at (endX, startY)
+             captured = board.removePieceAt(endX, startY);
+        }
+
         board.setPieceAt(endX, endY, piece);
         board.removePieceAt(startX, startY);
         
         Move move = new Move(startX, startY, endX, endY, captured);
         moveHistory.push(move);
+        board.setLastMove(move);
         
         isWhiteTurn = !isWhiteTurn;
         return true;

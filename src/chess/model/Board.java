@@ -6,9 +6,18 @@ public class Board implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private Piece[][] grid;
+    private Move lastMove;
 
     public Board() {
         grid = new Piece[8][8];
+    }
+
+    public Move getLastMove() {
+        return lastMove;
+    }
+
+    public void setLastMove(Move lastMove) {
+        this.lastMove = lastMove;
     }
 
     public Piece getPieceAt(int x, int y) {
@@ -63,5 +72,6 @@ public class Board implements Serializable {
                 grid[i][j] = null;
             }
         }
+        lastMove = null;
     }
 }
