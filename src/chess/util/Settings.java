@@ -18,7 +18,7 @@ public class Settings {
             properties.load(input);
             autoFlip = Boolean.parseBoolean(properties.getProperty("autoFlip", "false"));
         } catch (IOException ex) {
-            // File might not exist yet, use defaults
+            // a fájl lehet, hogy még nem létezik, alapértelmezések használata
             autoFlip = false;
         }
     }

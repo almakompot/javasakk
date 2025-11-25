@@ -42,16 +42,16 @@ public class Board implements Serializable {
     }
 
     /**
-     * Checks if the path between two points is clear of other pieces.
-     * Does not check the start or end points themselves, only the squares in between.
-     * Useful for Rooks, Bishops, and Queens.
+     * ellenőrzi, hogy az út két pont között tiszta-e (nincs-e ott más bábu).
+     * a kezdő- és végpontot nem ellenőrzi, csak a köztes mezőket.
+     * bástyák, futók és a királynő számára hasznos.
      */
     public boolean isPathClear(int x1, int y1, int x2, int y2) {
         int dx = Integer.compare(x2, x1);
         int dy = Integer.compare(y2, y1);
         
-        // If no movement or weird jump (knight-like check should happen elsewhere), just return true here 
-        // assuming the caller knows this is for sliding pieces.
+        // ha nincs mozgás vagy furcsa ugrás (huszár-szerű ellenőrzésnek máshol kell lennie), térjünk vissza igazzal,
+        // feltételezve, hogy a hívó fél tudja, hogy ez csúszó bábukra vonatkozik.
         
         int currX = x1 + dx;
         int currY = y1 + dy;

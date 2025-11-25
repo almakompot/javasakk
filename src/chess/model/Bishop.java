@@ -14,7 +14,7 @@ public class Bishop extends Piece {
         int dx = Math.abs(x - endX);
         int dy = Math.abs(y - endY);
 
-        // Must move diagonally
+        // átlósan kell mozognia
         if (dx != dy) return false;
 
         return board.isPathClear(x, y, endX, endY);

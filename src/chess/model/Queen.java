@@ -14,7 +14,7 @@ public class Queen extends Piece {
         int dx = Math.abs(x - endX);
         int dy = Math.abs(y - endY);
 
-        // Horizontal/Vertical OR Diagonal
+        // vízszintes/függőleges vagy átlós
         boolean straight = (x == endX || y == endY);
         boolean diagonal = (dx == dy);
 

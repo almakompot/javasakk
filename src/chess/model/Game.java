@@ -22,7 +22,7 @@ public class Game implements Serializable {
         isWhiteTurn = true;
         moveHistory.clear();
 
-        // Setup Black Pieces
+        // fekete bábuk felhelyezése
         board.setPieceAt(0, 0, new Rook(0, 0, false));
         board.setPieceAt(1, 0, new Knight(1, 0, false));
         board.setPieceAt(2, 0, new Bishop(2, 0, false));
@@ -35,7 +35,7 @@ public class Game implements Serializable {
             board.setPieceAt(i, 1, new Pawn(i, 1, false));
         }
 
-        // Setup White Pieces
+        // fehér bábuk felhelyezése
         board.setPieceAt(0, 7, new Rook(0, 7, true));
         board.setPieceAt(1, 7, new Knight(1, 7, true));
         board.setPieceAt(2, 7, new Bishop(2, 7, true));
@@ -65,6 +65,11 @@ public class Game implements Serializable {
         return attemptMove(startX, startY, endX, endY, true);
     }
 
+    /**
+     * megkísérel egy lépést végrehajtani a táblán.
+     * ellenőrzi a lépés érvényességét, kezeli a sáncolást és az en passant-t.
+     * ha a 'commit' igaz, a lépés véglegesítésre kerül, ellenkező esetben visszavonja (validációhoz).
+     */
     private boolean attemptMove(int startX, int startY, int endX, int endY, boolean commit) {
         Piece piece = board.getPieceAt(startX, startY);
         
@@ -74,7 +79,7 @@ public class Game implements Serializable {
         }
         if (piece.isWhite() != isWhiteTurn) return false;
         
-        // Basic validation (includes geometry and path clear for castling)
+        // alapvető ellenőrzés (geometria és tiszta út sáncoláshoz)
         if (!piece.isValidMove(board, endX, endY)) return false;
 
         boolean isCastling = false;
@@ -82,41 +87,41 @@ public class Game implements Serializable {
         int rookStartX = -1;
         int rookEndX = -1;
 
-        // Castling specific checks
+        // sáncolás specifikus ellenőrzések
         if (piece instanceof King && Math.abs(startX - endX) == 2) {
             isCastling = true;
             
-            // 1. Cannot castle out of check
+            // 1. nem lehet sáncolni sakkból
             if (isInCheck(isWhiteTurn)) return false;
             
-            // 2. Cannot pass through check
+            // 2. nem lehet átmenni sakkon
             int midX = (startX + endX) / 2;
             if (isSquareUnderAttack(midX, startY, isWhiteTurn)) return false;
             
-            // 3. Cannot castle into check (checked effectively by final isInCheck, but explicit here)
+            // 3. nem lehet sakkba sáncolni (a végső isInCheck is ellenőrzi, de itt explicit)
             if (isSquareUnderAttack(endX, endY, isWhiteTurn)) return false;
 
-            // Identify Rook for move
+            // bástya azonosítása a lépéshez
             rookStartX = (endX > startX) ? 7 : 0;
             rookEndX = (endX > startX) ? endX - 1 : endX + 1;
             rook = board.getPieceAt(rookStartX, startY);
         }
 
-        // Capture state for undo
+        // állapot mentése visszavonáshoz
         Piece captured = board.getPieceAt(endX, endY);
         boolean originalHasMoved = piece.hasMoved();
         boolean rookOriginalHasMoved = (rook != null) ? rook.hasMoved() : false;
 
-        // Check for En Passant Capture
+        // en passant ütés ellenőrzése
         boolean isEnPassant = false;
         if (piece.getType().equals("Pawn") && captured == null && startX != endX) {
-             // It's a diagonal move to an empty square by a pawn -> En Passant
+             // átlós lépés üres mezőre gyaloggal -> en passant
              isEnPassant = true;
-             // The captured pawn is at (endX, startY)
+             // az ütött gyalog az (endX, startY) pozícióban van
              captured = board.removePieceAt(endX, startY);
         }
 
-        // Execute Move tentatively
+        // lépés végrehajtása próbaképpen
         board.setPieceAt(endX, endY, piece);
         board.removePieceAt(startX, startY);
         piece.setHasMoved(true);
@@ -127,20 +132,20 @@ public class Game implements Serializable {
             rook.setHasMoved(true);
         }
         
-        // Check if this move leaves the king in check
+        // ellenőrizzük, hogy a lépés után a király sakkban marad-e
         if (isInCheck(isWhiteTurn)) {
             undoMove(startX, startY, endX, endY, piece, captured, isEnPassant, isCastling, rook, rookStartX, rookEndX, originalHasMoved, rookOriginalHasMoved);
             return false;
         }
 
         Move move = new Move(startX, startY, endX, endY, captured);
-        // this check fixed en passant: if not checked, then uncomitted moves would interfere with the lastMove check of the enpassant validation
+        // ez az ellenőrzés javította az en passant-t: ha nincs ellenőrizve, akkor a nem véglegesített lépések bezavarnának az en passant validáció utolsó lépésének ellenőrzésébe
         if (commit) {
              board.setLastMove(move);
         }
         
         if (commit) {
-            // Check if the move puts the opponent in check
+            // ellenőrizzük, hogy a lépés sakkot ad-e az ellenfélnek
             if (isInCheck(!isWhiteTurn)) {
                 move.setCheck(true);
             }
@@ -159,9 +164,9 @@ public class Game implements Serializable {
                 if (p != null && p.isWhite() == isWhite) {
                     for (int endX = 0; endX < 8; endX++) {
                         for (int endY = 0; endY < 8; endY++) {
-                            // Try all possible moves.
-                            // attemptMove handles validation and check constraints
-                            // We pass commit=false to just check validity
+                            // összes lehetséges lépés kipróbálása.
+                            // az attemptMove kezeli a validációt és a sakk szabályokat
+                            // commit=false paraméterrel hívjuk meg, hogy csak az érvényességet ellenőrizzük
                             if (attemptMove(startX, startY, endX, endY, false)) {
                                 return true;
                             }
@@ -182,7 +187,7 @@ public class Game implements Serializable {
     }
 
     public boolean isInCheck(boolean isWhite) {
-        // Find King
+        // király megkeresése
         int kingX = -1, kingY = -1;
         for (int i = 0; i < 8; i++) {
             for (int j = 0; j < 8; j++) {

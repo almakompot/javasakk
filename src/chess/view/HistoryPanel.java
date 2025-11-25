@@ -15,12 +15,12 @@ public class HistoryPanel extends JPanel {
         setLayout(new BorderLayout());
         setBorder(BorderFactory.createTitledBorder("Move History"));
 
-        String[] columnNames = {"Turn", "White", "Black"};
+        String[] columnNames = {"Kör", "Világos", "Sötét"};
         tableModel = new DefaultTableModel(columnNames, 0);
         table = new JTable(tableModel);
         
         JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setPreferredSize(new Dimension(200, 0)); // Fixed width
+        scrollPane.setPreferredSize(new Dimension(200, 0)); // rögzített szélesség
         add(scrollPane, BorderLayout.CENTER);
     }
 

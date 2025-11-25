@@ -59,25 +59,25 @@ public class BoardPanel extends JPanel {
         System.out.println("DEBUG: Clicked screen(" + screenCol + "," + screenRow + ") -> board(" + x + "," + y + ")");
 
         if (selectedSquare == null) {
-            // Select a piece
+            // bábu kiválasztása
             Piece p = game.getBoard().getPieceAt(x, y);
             if (p != null && p.isWhite() == game.isWhiteTurn()) {
                 selectedSquare = new Point(x, y);
                 repaint();
             }
         } else {
-            // Check if clicking on another friendly piece (Switch Selection)
+            // ellenőrizzük, hogy másik saját bábura kattintott-e (kiválasztás váltása)
             Piece p = game.getBoard().getPieceAt(x, y);
             if (p != null && p.isWhite() == game.isWhiteTurn()) {
                 if (selectedSquare.x == x && selectedSquare.y == y) {
-                    // Clicked same piece -> Deselect
+                    // ugyanarra a bábura kattintott -> kiválasztás megszüntetése
                     selectedSquare = null;
                 } else {
-                    // Clicked different friendly piece -> Switch selection
+                    // másik saját bábura kattintott -> kiválasztás váltása
                     selectedSquare = new Point(x, y);
                 }
             } else {
-                // Try to move to empty square or capture enemy
+                // megpróbálunk üres mezőre lépni vagy ellenséget ütni
                 for (MoveListener l : listeners) {
                     System.out.println("DEBUG: Requesting move " + selectedSquare.x + "," + selectedSquare.y + " -> " + x + "," + y);
                     l.onMoveRequest(selectedSquare.x, selectedSquare.y, x, y);
@@ -93,21 +93,21 @@ public class BoardPanel extends JPanel {
         super.paintComponent(g);
         Graphics2D g2 = (Graphics2D) g;
         
-        // Draw Board
+        // tábla kirajzolása
         for (int screenRow = 0; screenRow < 8; screenRow++) {
             for (int screenCol = 0; screenCol < 8; screenCol++) {
                 int boardRow = transformToBoard(screenRow);
                 int boardCol = transformToBoard(screenCol);
 
-                // Color depends on logical board position to maintain checkerboard pattern correctly
+                // a szín a logikai tábla pozíciójától függ a sakktábla minta helyes fenntartása érdekében
                 if ((boardRow + boardCol) % 2 == 0) {
-                    g2.setColor(new Color(238, 238, 210)); // Light
+                    g2.setColor(new Color(238, 238, 210)); // világos
                 } else {
-                    g2.setColor(new Color(118, 150, 86)); // Dark
+                    g2.setColor(new Color(118, 150, 86)); // sötét
                 }
                 g2.fillRect(screenCol * tileSize, screenRow * tileSize, tileSize, tileSize);
                 
-                // Highlight selection
+                // kiválasztás kiemelése
                 if (selectedSquare != null && selectedSquare.x == boardCol && selectedSquare.y == boardRow) {
                     g2.setColor(new Color(255, 255, 0, 100));
                     g2.fillRect(screenCol * tileSize, screenRow * tileSize, tileSize, tileSize);
@@ -115,7 +115,7 @@ public class BoardPanel extends JPanel {
             }
         }
 
-        // Draw Pieces
+        // bábuk kirajzolása
         g2.setFont(new Font("Serif", Font.BOLD, tileSize - 10));
         Board board = game.getBoard();
         for (int screenRow = 0; screenRow < 8; screenRow++) {
@@ -138,8 +138,8 @@ public class BoardPanel extends JPanel {
         // Black: ♚♛♜♝♞♟
         
         if (p.isWhite()) {
-            g2.setColor(Color.BLACK); // Outline (or just black text for contrast if simplified) - actually usually white pieces are drawn with white fill and black outline, but font is solid color.
-            // Let's just use standard colors.
+            g2.setColor(Color.BLACK); // körvonal (vagy csak fekete szöveg a kontraszt miatt, ha egyszerűsített)
+            // maradjunk a szabványos színeknél.
              switch (p.getType()) {
                 case "King": symbol = "\u2654"; break;
                 case "Queen": symbol = "\u2655"; break;
@@ -160,7 +160,7 @@ public class BoardPanel extends JPanel {
             }
         }
         
-        // Center text
+        // szöveg középre igazítása
         FontMetrics fm = g2.getFontMetrics();
         int x = col * tileSize + (tileSize - fm.stringWidth(symbol)) / 2;
         int y = row * tileSize + (tileSize - fm.getHeight()) / 2 + fm.getAscent();

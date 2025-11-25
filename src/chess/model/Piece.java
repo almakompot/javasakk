@@ -32,14 +32,16 @@ public abstract class Piece implements Serializable {
     
     public abstract String getType();
     
-    // Helper to check if moving to same spot or capturing own piece (common for all pieces)
+    /**
+     * segédfüggvény annak ellenőrzésére, hogy ugyanoda lépünk-e vagy saját bábut ütünk-e (minden bábu esetén közös).
+     */
     protected boolean isCommonValidMove(Board board, int endX, int endY) {
-        if (endX == x && endY == y) return false; // Cannot move to same square
-        if (endX < 0 || endX > 7 || endY < 0 || endY > 7) return false; // Out of bounds
+        if (endX == x && endY == y) return false; // nem léphetünk ugyanarra a mezőre
+        if (endX < 0 || endX > 7 || endY < 0 || endY > 7) return false; // pályán kívülre nem léphetünk
         
         Piece destPiece = board.getPieceAt(endX, endY);
         if (destPiece != null && destPiece.isWhite() == this.isWhite) {
-            return false; // Cannot capture own piece
+            return false; // nem üthetjük a saját bábunkat
         }
         return true;
     }

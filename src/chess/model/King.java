@@ -14,21 +14,21 @@ public class King extends Piece {
         int dx = Math.abs(x - endX);
         int dy = Math.abs(y - endY);
 
-        // One square in any direction
+        // egy mező bármelyik irányba
         if (dx <= 1 && dy <= 1) {
             return true;
         }
 
-        // Castling
+        // sáncolás
         if (!hasMoved && dy == 0 && dx == 2) {
-            // Determine direction and rook position
+            // irány és a bástya pozíciójának meghatározása
             int direction = (endX - x) > 0 ? 1 : -1;
             int rookX = (direction == 1) ? 7 : 0;
             
-            // Check rook
+            // bástya ellenőrzése
             Piece p = board.getPieceAt(rookX, y);
             if (p instanceof Rook && !p.hasMoved() && p.isWhite() == isWhite) {
-                // Check if path to rook is clear (squares between king and rook)
+                // ellenőrizzük, hogy tiszta-e az út a bástyáig (a király és a bástya közötti mezők)
                 return board.isPathClear(x, y, rookX, y);
             }
         }

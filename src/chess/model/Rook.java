@@ -11,10 +11,10 @@ public class Rook extends Piece {
     public boolean isValidMove(Board board, int endX, int endY) {
         if (!isCommonValidMove(board, endX, endY)) return false;
 
-        // Rook moves horizontally or vertically
+        // a bástya vízszintesen vagy függőlegesen mozog
         if (x != endX && y != endY) return false;
 
-        // Check path is clear
+        // ellenőrizzük, hogy tiszta-e az út
         return board.isPathClear(x, y, endX, endY);
     }
 

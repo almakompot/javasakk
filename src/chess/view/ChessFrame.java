@@ -16,20 +16,20 @@ public class ChessFrame extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
         
-        // Menus
+        // menük
         JMenuBar menuBar = new JMenuBar();
-        JMenu fileMenu = new JMenu("File");
+        JMenu fileMenu = new JMenu("Fájl");
         
-        JMenuItem newItem = new JMenuItem("New Game");
+        JMenuItem newItem = new JMenuItem("Új Játék");
         newItem.addActionListener(e -> controller.startNewGame());
         
-        JMenuItem saveItem = new JMenuItem("Save Game");
+        JMenuItem saveItem = new JMenuItem("Mentés");
         saveItem.addActionListener(e -> controller.saveGame());
         
-        JMenuItem loadItem = new JMenuItem("Load Game");
+        JMenuItem loadItem = new JMenuItem("Betöltés");
         loadItem.addActionListener(e -> controller.loadGame());
         
-        JMenuItem exitItem = new JMenuItem("Exit");
+        JMenuItem exitItem = new JMenuItem("Kilépés");
         exitItem.addActionListener(e -> System.exit(0));
         
         fileMenu.add(newItem);
@@ -39,13 +39,13 @@ public class ChessFrame extends JFrame {
         fileMenu.add(exitItem);
         menuBar.add(fileMenu);
 
-        JMenu settingsMenu = new JMenu("Settings");
-        JCheckBoxMenuItem autoFlipItem = new JCheckBoxMenuItem("Auto Flip Board");
+        JMenu settingsMenu = new JMenu("Beállítások");
+        JCheckBoxMenuItem autoFlipItem = new JCheckBoxMenuItem("Tábla Automatikus Forgatása");
         
-        // We'll set the action listener when the controller is set,
-        // but here we can just define the component.
-        // Actually, we can use a lambda that delegates to the controller field
-        // since 'controller' will be set by the time the user clicks this.
+        // beállítjuk az action listenert, amikor a kontroller be van állítva,
+        // de itt csak definiáljuk a komponenst.
+        // valójában használhatunk lambdát, ami a controller mezőre delegál,
+        // mivel a 'controller' be lesz állítva, mire a felhasználó rákattint.
         autoFlipItem.addActionListener(e -> controller.toggleAutoFlip());
         
         settingsMenu.add(autoFlipItem);
@@ -58,22 +58,22 @@ public class ChessFrame extends JFrame {
         this.controller = controller;
         
         this.boardPanel = new BoardPanel(controller.getGame());
-        this.boardPanel.addMoveListener(controller); // Controller implements MoveListener
+        this.boardPanel.addMoveListener(controller); // a kontroller implementálja a MoveListenert
         
         this.historyPanel = new HistoryPanel();
         
         add(boardPanel, BorderLayout.CENTER);
         add(historyPanel, BorderLayout.EAST);
         
-        // Initialize UI state from settings
+        // ui állapot inicializálása a beállításokból
         JMenuBar mb = getJMenuBar();
         if (mb != null) {
             for (int i = 0; i < mb.getMenuCount(); i++) {
                 JMenu m = mb.getMenu(i);
-                if ("Settings".equals(m.getText())) {
+                if ("Beállítások".equals(m.getText())) {
                     for (int j = 0; j < m.getItemCount(); j++) {
                         JMenuItem item = m.getItem(j);
-                        if ("Auto Flip Board".equals(item.getText())) {
+                        if ("Tábla Automatikus Forgatása".equals(item.getText())) {
                             item.setSelected(controller.getSettings().isAutoFlip());
                         }
                     }

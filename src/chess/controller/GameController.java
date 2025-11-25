@@ -22,7 +22,7 @@ public class GameController implements BoardPanel.MoveListener {
         this.game = new Game();
         this.view = new ChessFrame();
         
-        // Link everything
+        // mindent összekötünk
         this.view.setController(this);
         updateBoardOrientation();
         this.view.setVisible(true);
@@ -58,11 +58,15 @@ public class GameController implements BoardPanel.MoveListener {
             view.refresh();
             checkGameState();
         } else {
-            // Invalid move - maybe play a sound or just do nothing (standard chess GUI behavior)
+            // érvénytelen lépés - esetleg hang lejátszása vagy semmi teendő (szabványos sakk gui viselkedés)
             // view.showMessage("Invalid Move");
         }
     }
 
+    /**
+     * ellenőrzi a játék állapotát (sakk-matt, patt).
+     * ha a játéknak vége, megjeleníti a győztest, automatikusan menti a játékot, majd újat indít.
+     */
     private void checkGameState() {
         if (game.isCheckmate()) {
             String winner = game.isWhiteTurn() ? "Black" : "White";
@@ -77,6 +81,10 @@ public class GameController implements BoardPanel.MoveListener {
         }
     }
 
+    /**
+     * automatikusan elmenti a játékot a 'games' mappába.
+     * a fájlnév tartalmazza az aktuális időbélyeget és a megadott utótagot (pl. a győztest).
+     */
     private void autoSaveGame(String suffix) {
         File gamesDir = new File("games");
         if (!gamesDir.exists()) {
@@ -93,7 +101,7 @@ public class GameController implements BoardPanel.MoveListener {
         try {
             GameStorage.saveGame(game, file);
         } catch (IOException e) {
-            e.printStackTrace(); // Log silently or show error if critical
+            e.printStackTrace(); // csendes naplózás vagy hiba megjelenítése, ha kritikus
         }
     }
 
@@ -117,6 +125,10 @@ public class GameController implements BoardPanel.MoveListener {
         }
     }
 
+    /**
+     * betölt egy mentett játékállást egy fájlból.
+     * a sikeres betöltés után frissíti a nézetet és a kontrollert az új játékállapothoz.
+     */
     public void loadGame() {
         JFileChooser fileChooser = new JFileChooser();
         if (fileChooser.showOpenDialog(view) == JFileChooser.APPROVE_OPTION) {
@@ -124,9 +136,9 @@ public class GameController implements BoardPanel.MoveListener {
             try {
                 this.game = GameStorage.loadGame(file);
                 
-                // Re-link view to new game instance
-                view.dispose(); // Close old window
-                view = new ChessFrame(); // Create new one
+                // nézet újrakapcsolása az új játék példányhoz
+                view.dispose(); // régi ablak bezárása
+                view = new ChessFrame(); // új létrehozása
                 view.setController(this);
                 updateBoardOrientation();
                 view.setVisible(true);
