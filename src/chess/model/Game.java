@@ -104,6 +104,15 @@ public class Game implements Serializable {
         boolean originalHasMoved = piece.hasMoved();
         boolean rookOriginalHasMoved = (rook != null) ? rook.hasMoved() : false;
 
+        // Check for En Passant Capture
+        boolean isEnPassant = false;
+        if (piece.getType().equals("Pawn") && captured == null && startX != endX) {
+             // It's a diagonal move to an empty square by a pawn -> En Passant
+             isEnPassant = true;
+             // The captured pawn is at (endX, startY)
+             captured = board.removePieceAt(endX, startY);
+        }
+
         // Execute Move tentatively
         board.setPieceAt(endX, endY, piece);
         board.removePieceAt(startX, startY);
@@ -119,7 +128,12 @@ public class Game implements Serializable {
         if (isInCheck(isWhiteTurn)) {
             // Undo move
             board.setPieceAt(startX, startY, piece);
-            board.setPieceAt(endX, endY, captured);
+            if (isEnPassant) {
+                board.removePieceAt(endX, endY); // The pawn moved here
+                board.setPieceAt(endX, startY, captured); // Put the captured pawn back
+            } else {
+                board.setPieceAt(endX, endY, captured);
+            }
             piece.setHasMoved(originalHasMoved);
             
             if (isCastling) {
@@ -129,9 +143,11 @@ public class Game implements Serializable {
             }
             return false;
         }
+
+        Move move = new Move(startX, startY, endX, endY, captured);
+        board.setLastMove(move);
         
         if (commit) {
-            Move move = new Move(startX, startY, endX, endY, captured);
             // Check if the move puts the opponent in check
             if (isInCheck(!isWhiteTurn)) {
                 move.setCheck(true);
@@ -141,7 +157,12 @@ public class Game implements Serializable {
         } else {
             // Undo move if not committing
             board.setPieceAt(startX, startY, piece);
-            board.setPieceAt(endX, endY, captured);
+            if (isEnPassant) {
+                board.removePieceAt(endX, endY);
+                board.setPieceAt(endX, startY, captured);
+            } else {
+                board.setPieceAt(endX, endY, captured);
+            }
             piece.setHasMoved(originalHasMoved);
             
             if (isCastling) {
