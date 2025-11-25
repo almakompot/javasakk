@@ -55,6 +55,8 @@ public class BoardPanel extends JPanel {
 
         int x = transformToBoard(screenCol);
         int y = transformToBoard(screenRow);
+        
+        System.out.println("DEBUG: Clicked screen(" + screenCol + "," + screenRow + ") -> board(" + x + "," + y + ")");
 
         if (selectedSquare == null) {
             // Select a piece
@@ -77,6 +79,7 @@ public class BoardPanel extends JPanel {
             } else {
                 // Try to move to empty square or capture enemy
                 for (MoveListener l : listeners) {
+                    System.out.println("DEBUG: Requesting move " + selectedSquare.x + "," + selectedSquare.y + " -> " + x + "," + y);
                     l.onMoveRequest(selectedSquare.x, selectedSquare.y, x, y);
                 }
                 selectedSquare = null;

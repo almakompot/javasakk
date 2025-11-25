@@ -68,7 +68,10 @@ public class Game implements Serializable {
     private boolean attemptMove(int startX, int startY, int endX, int endY, boolean commit) {
         Piece piece = board.getPieceAt(startX, startY);
         
-        if (piece == null) return false;
+        if (piece == null) {
+            System.out.println("DEBUG: attemptMove failed - piece is null at " + startX + "," + startY);
+            return false;
+        }
         if (piece.isWhite() != isWhiteTurn) return false;
         
         // Basic validation (includes geometry and path clear for castling)
@@ -145,7 +148,10 @@ public class Game implements Serializable {
         }
 
         Move move = new Move(startX, startY, endX, endY, captured);
-        board.setLastMove(move);
+        // this check fixed en passant: if not checked, then uncomitted moves would interfere with the lastMove check of the enpassant validation
+        if (commit) {
+             board.setLastMove(move);
+        }
         
         if (commit) {
             // Check if the move puts the opponent in check

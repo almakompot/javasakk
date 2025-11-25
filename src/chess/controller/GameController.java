@@ -50,7 +50,9 @@ public class GameController implements BoardPanel.MoveListener {
 
     @Override
     public void onMoveRequest(int startX, int startY, int endX, int endY) {
+        System.out.println("DEBUG: Controller received move request " + startX + "," + startY + " -> " + endX + "," + endY);
         boolean success = game.makeMove(startX, startY, endX, endY);
+        System.out.println("DEBUG: game.makeMove returned " + success);
         if (success) {
             updateBoardOrientation();
             view.refresh();

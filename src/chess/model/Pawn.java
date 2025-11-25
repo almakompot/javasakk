@@ -45,9 +45,18 @@ public class Pawn extends Piece {
                             // Check if it landed adjacent to this pawn
                             if (lastMove.getEndX() == endX && lastMove.getEndY() == y) {
                                 return true;
+                            } else {
+                                System.out.println("DEBUG: En Passant Fail - Not adjacent? LastEnd: " + lastMove.getEndX() + "," + lastMove.getEndY() + " vs " + endX + "," + y);
                             }
+                        } else {
+                            System.out.println("DEBUG: En Passant Fail - Not double step? Diff: " + Math.abs(lastMove.getStartY() - lastMove.getEndY()));
                         }
+                    } else {
+                        System.out.println("DEBUG: En Passant Fail - Last piece not pawn or null. Piece: " + (lastMovedPiece==null?"null":lastMovedPiece.getType()));
+                        System.out.println("DEBUG: lastMove details: " + lastMove.getStartX() + "," + lastMove.getStartY() + " -> " + lastMove.getEndX() + "," + lastMove.getEndY());
                     }
+                } else {
+                    System.out.println("DEBUG: En Passant Fail - lastMove is null");
                 }
             }
         }
