@@ -2,11 +2,13 @@ package chess.controller;
 
 import chess.model.Game;
 import chess.util.Settings;
+import chess.util.GameStorage;
 import chess.view.BoardPanel;
 import chess.view.ChessFrame;
 
 import javax.swing.*;
-import java.io.*;
+import java.io.File;
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -50,9 +52,7 @@ public class GameController implements BoardPanel.MoveListener {
 
     @Override
     public void onMoveRequest(int startX, int startY, int endX, int endY) {
-        System.out.println("DEBUG: Controller received move request " + startX + "," + startY + " -> " + endX + "," + endY);
         boolean success = game.makeMove(startX, startY, endX, endY);
-        System.out.println("DEBUG: game.makeMove returned " + success);
         if (success) {
             updateBoardOrientation();
             view.refresh();
@@ -90,8 +90,8 @@ public class GameController implements BoardPanel.MoveListener {
         String filename = timestamp + "_" + suffix;
         File file = new File(gamesDir, filename);
 
-        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(file))) {
-            oos.writeObject(game);
+        try {
+            GameStorage.saveGame(game, file);
         } catch (IOException e) {
             e.printStackTrace(); // Log silently or show error if critical
         }
@@ -107,8 +107,8 @@ public class GameController implements BoardPanel.MoveListener {
         JFileChooser fileChooser = new JFileChooser();
         if (fileChooser.showSaveDialog(view) == JFileChooser.APPROVE_OPTION) {
             File file = fileChooser.getSelectedFile();
-            try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(file))) {
-                oos.writeObject(game);
+            try {
+                GameStorage.saveGame(game, file);
                 view.showMessage("Game Saved Successfully!");
             } catch (IOException e) {
                 view.showMessage("Error saving game: " + e.getMessage());
@@ -121,8 +121,8 @@ public class GameController implements BoardPanel.MoveListener {
         JFileChooser fileChooser = new JFileChooser();
         if (fileChooser.showOpenDialog(view) == JFileChooser.APPROVE_OPTION) {
             File file = fileChooser.getSelectedFile();
-            try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(file))) {
-                this.game = (Game) ois.readObject();
+            try {
+                this.game = GameStorage.loadGame(file);
                 
                 // Re-link view to new game instance
                 view.dispose(); // Close old window

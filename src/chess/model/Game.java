@@ -129,21 +129,7 @@ public class Game implements Serializable {
         
         // Check if this move leaves the king in check
         if (isInCheck(isWhiteTurn)) {
-            // Undo move
-            board.setPieceAt(startX, startY, piece);
-            if (isEnPassant) {
-                board.removePieceAt(endX, endY); // The pawn moved here
-                board.setPieceAt(endX, startY, captured); // Put the captured pawn back
-            } else {
-                board.setPieceAt(endX, endY, captured);
-            }
-            piece.setHasMoved(originalHasMoved);
-            
-            if (isCastling) {
-                board.setPieceAt(rookStartX, startY, rook);
-                board.removePieceAt(rookEndX, startY);
-                rook.setHasMoved(rookOriginalHasMoved);
-            }
+            undoMove(startX, startY, endX, endY, piece, captured, isEnPassant, isCastling, rook, rookStartX, rookEndX, originalHasMoved, rookOriginalHasMoved);
             return false;
         }
 
@@ -161,21 +147,7 @@ public class Game implements Serializable {
             moveHistory.push(move);
             isWhiteTurn = !isWhiteTurn;
         } else {
-            // Undo move if not committing
-            board.setPieceAt(startX, startY, piece);
-            if (isEnPassant) {
-                board.removePieceAt(endX, endY);
-                board.setPieceAt(endX, startY, captured);
-            } else {
-                board.setPieceAt(endX, endY, captured);
-            }
-            piece.setHasMoved(originalHasMoved);
-            
-            if (isCastling) {
-                board.setPieceAt(rookStartX, startY, rook);
-                board.removePieceAt(rookEndX, startY);
-                rook.setHasMoved(rookOriginalHasMoved);
-            }
+            undoMove(startX, startY, endX, endY, piece, captured, isEnPassant, isCastling, rook, rookStartX, rookEndX, originalHasMoved, rookOriginalHasMoved);
         }
         return true;
     }
@@ -263,5 +235,24 @@ public class Game implements Serializable {
             }
         }
         return false;
+    }
+    private void undoMove(int startX, int startY, int endX, int endY, Piece piece, Piece captured,
+                          boolean isEnPassant, boolean isCastling, Piece rook,
+                          int rookStartX, int rookEndX,
+                          boolean originalHasMoved, boolean rookOriginalHasMoved) {
+        board.setPieceAt(startX, startY, piece);
+        if (isEnPassant) {
+            board.removePieceAt(endX, endY);
+            board.setPieceAt(endX, startY, captured);
+        } else {
+            board.setPieceAt(endX, endY, captured);
+        }
+        piece.setHasMoved(originalHasMoved);
+
+        if (isCastling) {
+            board.setPieceAt(rookStartX, startY, rook);
+            board.removePieceAt(rookEndX, startY);
+            rook.setHasMoved(rookOriginalHasMoved);
+        }
     }
 }
