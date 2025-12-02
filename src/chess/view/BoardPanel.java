@@ -141,8 +141,8 @@ public class BoardPanel extends JPanel {
     private void drawPiece(Graphics2D g2, Piece p, int col, int row) {
         String symbol = "";
         // Unicode Chess Symbols
-        // White: ♔♕♖♗♘♙
-        // Black: ♚♛♜♝♞♟
+        // White: \u2654 \u2655 \u2656 \u2657 \u2658 \u2659
+        // Black: \u265A \u265B \u265C \u265D \u265E \u265F
         
         if (p.isWhite()) {
             g2.setColor(Color.BLACK); // körvonal (vagy csak fekete szöveg a kontraszt miatt, ha egyszerűsített)

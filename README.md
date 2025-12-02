@@ -43,7 +43,7 @@ Parancssorból (a projekt gyökérkönyvtárából):
 
 ```bash
 # Fordítás
-javac -d bin src/chess/**/*.java
+javac -encoding UTF-8 -d bin src/chess/**/*.java
 
 # Futtatás
 java -cp bin chess.controller.GameController
@@ -63,7 +63,7 @@ A tesztek futtatásához szükséges könyvtárak megtalálhatók a `lib` mappá
 
 ```bash
 # 1. Fordítsuk le a teszteket (és a forráskódot, ha még nincs)
-javac -cp "lib/junit-4.13.2.jar;src" -d bin src/test/*.java src/chess/**/*.java
+javac -encoding UTF-8 -cp "lib/junit-4.13.2.jar;src" -d bin src/test/*.java src/chess/**/*.java
 
 # 2. Futtassuk a teszteket (pl. a ChessTests osztályt)
 java -cp "lib/junit-4.13.2.jar;lib/hamcrest-core-1.3.jar;bin" org.junit.runner.JUnitCore test.ChessTests
