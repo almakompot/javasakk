@@ -1,5 +1,12 @@
 package chess.model;
 
+/**
+ * a gyalog (Pawn) osztálya
+ * a 'Piece' osztályból származik
+ * különleges mozgása van: csak előre léphet (1-et, vagy kezdőpozícióból 2-t), de ütni átlósan tud
+ * kezeli az en passant (menet közbeni) ütést is, amihez a 'Board'-tól lekéri az utolsó lépést ('getLastMove')
+ * színifüggő mozgás (fehér felfelé, fekete lefelé)
+ */
 public class Pawn extends Piece {
     private static final long serialVersionUID = 1L;
 

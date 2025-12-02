@@ -6,6 +6,11 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 
+/**
+ * az alkalmazás főablaka
+ * inicializálja és összerendezi a felület elemeit: menüsor, 'BoardPanel' (tábla), 'HistoryPanel' (lépések)
+ * delegálja a felhasználói műveleteket (pl. új játék indítása menüből) a 'GameController'-nek
+ */
 public class ChessFrame extends JFrame {
     private BoardPanel boardPanel;
     private HistoryPanel historyPanel;
@@ -65,7 +70,8 @@ public class ChessFrame extends JFrame {
         add(boardPanel, BorderLayout.CENTER);
         add(historyPanel, BorderLayout.EAST);
         
-        // ui állapot inicializálása a beállításokból
+        // ui állapot inicializálása a beállításokból 
+        // (csak egyetlen egy beallitas van XDD, sok huho a semmiert, de future proof)
         JMenuBar mb = getJMenuBar();
         if (mb != null) {
             for (int i = 0; i < mb.getMenuCount(); i++) {
@@ -81,7 +87,7 @@ public class ChessFrame extends JFrame {
             }
         }
 
-        pack();
+        pack(); // minden komponens desired vagy annál nagyobb méretet öltsön
         setLocationRelativeTo(null);
     }
 

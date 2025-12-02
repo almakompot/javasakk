@@ -3,6 +3,11 @@ package chess.util;
 import java.io.*;
 import java.util.Properties;
 
+/**
+ * a játék beállításait kezelő osztály
+ * perzisztensen tárolja a beállításokat (pl. tábla automatikus forgatása) egy properties fájlban
+ * automatikusan ment s betölt
+ */
 public class Settings {
     private static final String CONFIG_FILE = "chess_config.properties";
     private Properties properties;

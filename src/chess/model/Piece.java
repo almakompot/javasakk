@@ -2,6 +2,15 @@ package chess.model;
 
 import java.io.Serializable;
 
+/**
+ * Ez az absztrakt ősosztály reprezentál egy általános sakkfigurát.
+ * Tárolja a figura pozícióját (x, y), színét (fehér vagy fekete) és azt, hogy lépett-e már
+ * (ami fontos a sáncolásnál és a gyalogoknál). Definiálja az alapvető metódusokat,
+ * amelyeket minden figurának implementálnia kell, mint például a 'isValidMove'
+ * (lépés érvényességének ellenőrzése) és a 'getType' (típus lekérdezése).
+ * Kapcsolódik a 'Board' osztályhoz, mivel a lépések ellenőrzéséhez szüksége van a tábla aktuális állására.
+ * Leszármazottai a konkrét figurák: 'King', 'Queen', 'Rook', 'Bishop', 'Knight', 'Pawn'.
+ */
 public abstract class Piece implements Serializable {
     private static final long serialVersionUID = 1L;
 

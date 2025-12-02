@@ -1,5 +1,13 @@
 package chess.model;
 
+/**
+ * A király (King) sakkfigurát reprezentáló osztály.
+ * A 'Piece' osztályból származik.
+ * Felelős a király speciális lépési szabályainak ellenőrzéséért:
+ * - Bármely irányba egyet léphet.
+ * - Képes a sáncolásra (castling) bizonyos feltételek mellett.
+ * Kapcsolódik a 'Board' osztályhoz a lépések validálásához és a sáncolás ellenőrzéséhez (bástya keresése, út ellenőrzése).
+ */
 public class King extends Piece {
     private static final long serialVersionUID = 1L;
 

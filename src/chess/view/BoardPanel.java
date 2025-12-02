@@ -11,6 +11,13 @@ import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * a sakktábla grafikus megjelenítéséért felelős
+ * kirajzolja a mezőket és a bábukat a 'Game' állapota alapján
+ * kezeli az egérkattintásokat (bábukra kattintás, lépés), és értesíti a figyelőket ('MoveListener' - azaz a kontrollert) a lépési szándékról
+ * MoveListener: ha valaki figyelni akar, ezt a metódust valósítsa meg
+ * ez intézi a tábla megfordítását ('setFlipped')
+ */
 public class BoardPanel extends JPanel {
     private Game game;
     private int tileSize = 60;

@@ -6,15 +6,17 @@ import static org.junit.Assert.*;
 
 public class ChessTests {
 
-    // --- Board Tests ---
+    // --- tábla tesztek ---
 
     @Test
+    // ellenőrzi a tábla inicializálását
     public void testBoardInitialization() {
         Board board = new Board();
-        assertNull(board.getPieceAt(0, 0)); // Should be empty initially
+        assertNull(board.getPieceAt(0, 0)); // kezdetben üresnek kell lennie
     }
 
     @Test
+    // ellenőrzi a bábu elhelyezését és lekérdezését
     public void testSetAndGetPiece() {
         Board board = new Board();
         Piece rook = new Rook(0, 0, true);
@@ -23,6 +25,7 @@ public class ChessTests {
     }
 
     @Test
+    // ellenőrzi a bábu eltávolítását
     public void testRemovePiece() {
         Board board = new Board();
         Piece rook = new Rook(0, 0, true);
@@ -33,34 +36,37 @@ public class ChessTests {
     }
 
     @Test
+    // ellenőrzi, hogy az út tiszta-e két mező között
     public void testPathClear() {
         Board board = new Board();
-        // 0,0 to 0,3. Path is 0,1 and 0,2.
+        // 0,0-tól 0,3-ig. út a 0,1 és 0,2
         assertTrue(board.isPathClear(0, 0, 0, 3));
         
         board.setPieceAt(0, 1, new Pawn(0, 1, true));
         assertFalse(board.isPathClear(0, 0, 0, 3));
     }
 
-    // --- Piece Tests (Pawn & Rook) ---
+    // --- bábu tesztek (gyalog és bástya) ---
 
     @Test
+    // ellenőrzi a gyalog előre mozgását
     public void testPawnMoveForward() {
         Board board = new Board();
-        Pawn pawn = new Pawn(0, 6, true); // White pawn at start
+        Pawn pawn = new Pawn(0, 6, true); // világos gyalog kezdőpozícióban
         board.setPieceAt(0, 6, pawn);
         
-        // Move forward 1
+        // 1 lépés előre
         assertTrue(pawn.isValidMove(board, 0, 5));
         
-        // Move forward 2 (initial)
+        // 2 lépés előre (induláskor)
         assertTrue(pawn.isValidMove(board, 0, 4));
         
-        // Move sideways (invalid)
+        // oldalra lépés (érvénytelen)
         assertFalse(pawn.isValidMove(board, 1, 6));
     }
 
     @Test
+    // ellenőrzi a gyalog ütését
     public void testPawnCapture() {
         Board board = new Board();
         Pawn whitePawn = new Pawn(0, 6, true);
@@ -68,38 +74,41 @@ public class ChessTests {
         board.setPieceAt(0, 6, whitePawn);
         board.setPieceAt(1, 5, blackPawn);
         
-        // Capture diagonal
+        // átlós ütés
         assertTrue(whitePawn.isValidMove(board, 1, 5));
     }
     
     @Test
+    // ellenőrzi a bástya mozgását
     public void testRookMove() {
         Board board = new Board();
         Rook rook = new Rook(4, 4, true);
         board.setPieceAt(4, 4, rook);
         
-        // Valid moves
-        assertTrue(rook.isValidMove(board, 4, 0)); // Vertical
-        assertTrue(rook.isValidMove(board, 7, 4)); // Horizontal
+        // érvényes lépések
+        assertTrue(rook.isValidMove(board, 4, 0)); // függőleges
+        assertTrue(rook.isValidMove(board, 7, 4)); // vízszintes
         
-        // Invalid move (diagonal)
+        // érvénytelen lépés (átlós)
         assertFalse(rook.isValidMove(board, 5, 5));
     }
 
-    // --- Game Tests ---
+    // --- játék tesztek ---
 
     @Test
+    // ellenőrzi a körök váltakozását
     public void testGameTurnSwitch() {
         Game game = new Game();
         assertTrue(game.isWhiteTurn());
         
-        // Move white pawn
+        // világos gyalog lépése
         game.makeMove(0, 6, 0, 5);
         
         assertFalse(game.isWhiteTurn());
     }
 
     @Test
+    // ellenőrzi a lépéselőzmények követését
     public void testMoveHistoryTracking() {
         Game game = new Game();
         game.makeMove(0, 6, 0, 5);
@@ -111,9 +120,10 @@ public class ChessTests {
     }
 
     @Test
+    // ellenőrzi, hogy nem lehet-e lépni, ha nem a te köröd van
     public void testInvalidTurnMove() {
         Game game = new Game();
-        // Try moving black piece first
+        // sötét bábuval próbál lépni először
         boolean success = game.makeMove(0, 1, 0, 2);
         assertFalse(success);
     }

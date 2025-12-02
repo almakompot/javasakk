@@ -7,6 +7,7 @@ import static org.junit.Assert.*;
 public class CastlingTest {
 
     @Test
+    // ellenőrzi a világos királyszárny sáncolást
     public void testWhiteKingsideCastling() {
         Game game = new Game();
         Board board = game.getBoard();
@@ -17,15 +18,16 @@ public class CastlingTest {
         board.setPieceAt(4, 7, king);
         board.setPieceAt(7, 7, rook);
 
-        // Castling move
+        // sáncolás lépés
         assertTrue("White Kingside castling should be valid", game.makeMove(4, 7, 6, 7));
         
-        // Verify positions
+        // pozíciók ellenőrzése
         assertEquals("King should be at G1", king, board.getPieceAt(6, 7));
         assertEquals("Rook should be at F1", rook, board.getPieceAt(5, 7));
     }
 
     @Test
+    // ellenőrzi a világos vezérszárny sáncolást
     public void testWhiteQueensideCastling() {
         Game game = new Game();
         Board board = game.getBoard();
@@ -36,25 +38,26 @@ public class CastlingTest {
         board.setPieceAt(4, 7, king);
         board.setPieceAt(0, 7, rook);
 
-        // Castling move
+        // sáncolás lépés
         assertTrue("White Queenside castling should be valid", game.makeMove(4, 7, 2, 7));
         
-        // Verify positions
+        // pozíciók ellenőrzése
         assertEquals("King should be at C1", king, board.getPieceAt(2, 7));
         assertEquals("Rook should be at D1", rook, board.getPieceAt(3, 7));
     }
 
     @Test
+    // ellenőrzi a sötét királyszárny sáncolást
     public void testBlackKingsideCastling() {
         Game game = new Game();
         Board board = game.getBoard();
         board.clear();
         
-        // Set turn to Black
-        game.makeMove(0,0, 0,0); // Invalid move to init maybe? No, easier to just toggle turn if exposed or use fake move.
-        // Actually game starts White. 
-        // We can override isWhiteTurn via reflection or just make a dummy move.
-        // Let's setup a dummy white piece and move it.
+        // kör átadása sötétnek
+        game.makeMove(0,0, 0,0); // hamis lépés a kör váltásához
+        // a játék világossal kezdődik
+        // felülírhatjuk az isWhiteTurn-t reflexióval vagy csak teszünk egy hamis lépést
+        // egy hamis világos bábu beállítása és mozgatása
         board.setPieceAt(0, 5, new Pawn(0, 5, true));
         game.makeMove(0, 5, 0, 4);
 
@@ -63,15 +66,16 @@ public class CastlingTest {
         board.setPieceAt(4, 0, king);
         board.setPieceAt(7, 0, rook);
 
-        // Castling move
+        // sáncolás lépés
         assertTrue("Black Kingside castling should be valid", game.makeMove(4, 0, 6, 0));
         
-        // Verify positions
+        // pozíciók ellenőrzése
         assertEquals("King should be at G8", king, board.getPieceAt(6, 0));
         assertEquals("Rook should be at F8", rook, board.getPieceAt(5, 0));
     }
 
     @Test
+    // ellenőrzi, hogy a sáncolás blokkolva van-e, ha útban van egy bábu
     public void testCastlingBlocked() {
         Game game = new Game();
         Board board = game.getBoard();
@@ -82,13 +86,14 @@ public class CastlingTest {
         board.setPieceAt(4, 7, king);
         board.setPieceAt(7, 7, rook);
         
-        // Blocker
+        // blokkoló bábu
         board.setPieceAt(5, 7, new Bishop(5, 7, true));
 
         assertFalse("Castling blocked by piece", game.makeMove(4, 7, 6, 7));
     }
 
     @Test
+    // ellenőrzi, hogy tilos-e sáncolni, ha a király sakkon haladna át
     public void testCastlingThroughCheck() {
         Game game = new Game();
         Board board = game.getBoard();
@@ -99,14 +104,15 @@ public class CastlingTest {
         board.setPieceAt(4, 7, king);
         board.setPieceAt(7, 7, rook);
         
-        // Black Rook attacking F1 (the square King crosses)
-        board.setPieceAt(5, 0, new Rook(5, 0, false)); // Column 5 is F. 
-        // (0=A, 1=B, 2=C, 3=D, 4=E, 5=F, 6=G, 7=H)
+        // sötét bástya támadja f1-et (ahol a király áthalad)
+        board.setPieceAt(5, 0, new Rook(5, 0, false)); // az 5. oszlop az f
+        // (0=a, 1=b, 2=c, 3=d, 4=e, 5=f, 6=g, 7=h)
         
         assertFalse("Cannot castle through check", game.makeMove(4, 7, 6, 7));
     }
     
     @Test
+    // ellenőrzi, hogy tilos-e sáncolni, ha a király sakkban van
     public void testCastlingOutOfCheck() {
         Game game = new Game();
         Board board = game.getBoard();
@@ -117,13 +123,14 @@ public class CastlingTest {
         board.setPieceAt(4, 7, king);
         board.setPieceAt(7, 7, rook);
         
-        // Black Rook attacking E1 (King's current square)
-        board.setPieceAt(4, 0, new Rook(4, 0, false)); 
+        // sötét bástya támadja e1-et (a király jelenlegi helye)
+        board.setPieceAt(4, 0, new Rook(4, 0, false));
         
         assertFalse("Cannot castle out of check", game.makeMove(4, 7, 6, 7));
     }
     
     @Test
+    // ellenőrzi, hogy tilos-e sáncolni, ha a király sakkba érkezne
     public void testCastlingIntoCheck() {
         Game game = new Game();
         Board board = game.getBoard();
@@ -134,13 +141,14 @@ public class CastlingTest {
         board.setPieceAt(4, 7, king);
         board.setPieceAt(7, 7, rook);
         
-        // Black Rook attacking G1 (King's dest square)
-        board.setPieceAt(6, 0, new Rook(6, 0, false)); 
+        // sötét bástya támadja g1-et (a király célmezője)
+        board.setPieceAt(6, 0, new Rook(6, 0, false));
         
         assertFalse("Cannot castle into check", game.makeMove(4, 7, 6, 7));
     }
 
     @Test
+    // ellenőrzi, hogy elveszik-e a sáncolás joga a király mozgatása után
     public void testCastlingRightsLostMovingKing() {
         Game game = new Game();
         Board board = game.getBoard();
@@ -151,23 +159,24 @@ public class CastlingTest {
         board.setPieceAt(4, 7, king);
         board.setPieceAt(7, 7, rook);
 
-        // Move King then move back
+        // király mozgatása majd visszalépés
         game.makeMove(4, 7, 4, 6);
         
-        // Dummy black move
+        // hamis sötét lépés
         board.setPieceAt(0, 1, new Pawn(0, 1, false));
         game.makeMove(0, 1, 0, 2);
         
         game.makeMove(4, 6, 4, 7);
 
-        // Dummy black move
+        // hamis sötét lépés
         game.makeMove(0, 2, 0, 3);
 
-        // Try castling
+        // sáncolás megkísérlése
         assertFalse("Castling lost after king move", game.makeMove(4, 7, 6, 7));
     }
     
     @Test
+    // ellenőrzi, hogy elveszik-e a sáncolás joga a bástya mozgatása után
     public void testCastlingRightsLostMovingRook() {
         Game game = new Game();
         Board board = game.getBoard();
@@ -178,19 +187,19 @@ public class CastlingTest {
         board.setPieceAt(4, 7, king);
         board.setPieceAt(7, 7, rook);
 
-        // Move Rook then move back
+        // bástya mozgatása majd visszalépés
         game.makeMove(7, 7, 7, 6);
         
-        // Dummy black move
+        // hamis sötét lépés
         board.setPieceAt(0, 1, new Pawn(0, 1, false));
         game.makeMove(0, 1, 0, 2);
         
         game.makeMove(7, 6, 7, 7);
 
-        // Dummy black move
+        // hamis sötét lépés
         game.makeMove(0, 2, 0, 3);
 
-        // Try castling
+        // sáncolás megkísérlése
         assertFalse("Castling lost after rook move", game.makeMove(4, 7, 6, 7));
     }
 }

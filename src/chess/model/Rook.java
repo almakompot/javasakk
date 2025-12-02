@@ -1,5 +1,11 @@
 package chess.model;
 
+/**
+ * a bástya (Rook) osztálya
+ * a 'Piece' osztályból származik
+ * vízszintesen vagy függőlegesen bármennyit léphet
+ * használja a 'Board' osztály 'isPathClear' metódusát
+ */
 public class Rook extends Piece {
     private static final long serialVersionUID = 1L;
 

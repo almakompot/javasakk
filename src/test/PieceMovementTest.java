@@ -6,8 +6,9 @@ import static org.junit.Assert.*;
 
 public class PieceMovementTest {
 
-    // --- King Tests ---
+    // --- király tesztek ---
     @Test
+    // ellenőrzi a király alapvető mozgását
     public void testKingStandardMove() {
         Board board = new Board();
         King king = new King(4, 4, true);
@@ -21,26 +22,28 @@ public class PieceMovementTest {
         assertFalse("King cannot move like knight", king.isValidMove(board, 5, 2));
     }
 
-    // --- Queen Tests ---
+    // --- vezér tesztek ---
     @Test
+    // ellenőrzi a vezér mozgását
     public void testQueenMovement() {
         Board board = new Board();
         Queen queen = new Queen(3, 3, true);
         board.setPieceAt(3, 3, queen);
 
-        // Diagonal
+        // átlós
         assertTrue(queen.isValidMove(board, 0, 0));
         assertTrue(queen.isValidMove(board, 6, 6));
         
-        // Straight
+        // egyenes
         assertTrue(queen.isValidMove(board, 3, 7));
         assertTrue(queen.isValidMove(board, 7, 3));
         
-        // Invalid
-        assertFalse(queen.isValidMove(board, 4, 5)); // Knight move
+        // érvénytelen
+        assertFalse(queen.isValidMove(board, 4, 5)); // huszár lépés
     }
 
     @Test
+    // ellenőrzi, hogy a vezér blokkolva van-e
     public void testQueenBlocked() {
         Board board = new Board();
         Queen queen = new Queen(0, 0, true);
@@ -51,8 +54,9 @@ public class PieceMovementTest {
         assertTrue("Queen moves up to block", queen.isValidMove(board, 0, 1));
     }
 
-    // --- Bishop Tests ---
+    // --- futó tesztek ---
     @Test
+    // ellenőrzi a futó mozgását
     public void testBishopMovement() {
         Board board = new Board();
         Bishop bishop = new Bishop(2, 0, true);
@@ -64,14 +68,15 @@ public class PieceMovementTest {
         assertFalse("Bishop cannot move straight", bishop.isValidMove(board, 2, 1));
     }
 
-    // --- Knight Tests ---
+    // --- huszár tesztek ---
     @Test
+    // ellenőrzi a huszár mozgását
     public void testKnightMovement() {
         Board board = new Board();
         Knight knight = new Knight(3, 3, true);
         board.setPieceAt(3, 3, knight);
 
-        // All 8 L-shapes
+        // minden 8 L-alak
         assertTrue(knight.isValidMove(board, 2, 1));
         assertTrue(knight.isValidMove(board, 4, 1));
         assertTrue(knight.isValidMove(board, 5, 2));
@@ -86,12 +91,13 @@ public class PieceMovementTest {
     }
 
     @Test
+    // ellenőrzi a huszár ugrását
     public void testKnightJumping() {
         Board board = new Board();
         Knight knight = new Knight(0, 0, true);
         board.setPieceAt(0, 0, knight);
         
-        // Surround with pawns
+        // körülvéve gyalogokkal
         board.setPieceAt(0, 1, new Pawn(0, 1, true));
         board.setPieceAt(1, 0, new Pawn(1, 0, true));
         board.setPieceAt(1, 1, new Pawn(1, 1, true));
@@ -99,8 +105,9 @@ public class PieceMovementTest {
         assertTrue("Knight should jump over pieces", knight.isValidMove(board, 1, 2));
     }
 
-    // --- Rook Tests ---
+    // --- bástya tesztek ---
     @Test
+    // ellenőrzi a bástya mozgását
     public void testRookMovement() {
         Board board = new Board();
         Rook rook = new Rook(0, 0, true);
@@ -112,11 +119,12 @@ public class PieceMovementTest {
         assertFalse("Rook cannot move diagonal", rook.isValidMove(board, 1, 1));
     }
 
-    // --- Pawn Tests ---
+    // --- gyalog tesztek ---
     @Test
+    // ellenőrzi a gyalog alapvető mozgását
     public void testPawnBasicMovement() {
         Board board = new Board();
-        // White Pawn at (1, 6) moving up to (1, 5)
+        // világos gyalog az (1, 6)-on, felfelé mozog (1, 5)-re
         Pawn whitePawn = new Pawn(1, 6, true);
         board.setPieceAt(1, 6, whitePawn);
 
@@ -124,7 +132,7 @@ public class PieceMovementTest {
         assertTrue("White Pawn moves double forward from start", whitePawn.isValidMove(board, 1, 4));
         assertFalse("White Pawn cannot move backwards", whitePawn.isValidMove(board, 1, 7));
         
-        // Black Pawn at (1, 1) moving down to (1, 2)
+        // sötét gyalog az (1, 1)-en, lefelé mozog (1, 2)-re
         Pawn blackPawn = new Pawn(1, 1, false);
         board.setPieceAt(1, 1, blackPawn);
         
@@ -134,21 +142,22 @@ public class PieceMovementTest {
     }
 
     @Test
+    // ellenőrzi a gyalog ütését
     public void testPawnCapture() {
         Board board = new Board();
         Pawn whitePawn = new Pawn(4, 4, true);
         board.setPieceAt(4, 4, whitePawn);
         
-        // Enemy piece diagonal
-        board.setPieceAt(3, 3, new Pawn(3, 3, false)); // Top-Left relative to white pawn moving UP (-1 y)
-        // Wait, White moves Y-1. So (4,4) -> (3,3) is X-1, Y-1. That is diagonal up-left.
+        // ellenséges bábu átlósan
+        board.setPieceAt(3, 3, new Pawn(3, 3, false)); // balra fent a felfelé mozgó világos gyaloghoz képest (-1 y)
+        // várj, a világos y-1-gyel mozog. tehát (4,4) -> (3,3) az x-1, y-1. ez balra fel átlós.
         assertTrue("Pawn captures diagonal", whitePawn.isValidMove(board, 3, 3));
         
-        // Enemy piece straight ahead (blocking)
+        // ellenséges bábu egyenesen előtte (blokkol)
         board.setPieceAt(4, 3, new Pawn(4, 3, false));
         assertFalse("Pawn cannot move forward if blocked", whitePawn.isValidMove(board, 4, 3));
         
-        // Empty diagonal (cannot move unless en passant)
+        // üres átló (nem léphet, kivéve en passant)
         assertFalse("Pawn cannot move diagonal without capture", whitePawn.isValidMove(board, 5, 3));
     }
 }

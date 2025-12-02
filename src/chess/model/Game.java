@@ -3,6 +3,15 @@ package chess.model;
 import java.io.Serializable;
 import java.util.Stack;
 
+/**
+ * a játék fő logikáját összefogó osztály
+ * tárolja a táblát ('Board'), a lépéstörténetet ('moveHistory') meg hogy kinek a köre van ('isWhiteTurn')
+ * játékmenet vezérléséért felelős:
+ * - tábla init ('resetBoard')
+ * - lépésvalidáció és végrehajtása ('makeMove', 'attemptMove')
+ * - sakk ('isInCheck'), matt ('isCheckmate'), patt ('isStalemate'), sáncolás, en passant kezelése
+ * ez az osztály kb egy hidat képez a (GameController) és az alacsonyabb szintű dolgok (tábla, bábuk) között
+ */
 public class Game implements Serializable {
     private static final long serialVersionUID = 1L;
 

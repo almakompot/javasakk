@@ -2,6 +2,13 @@ package chess.model;
 
 import java.io.Serializable;
 
+/**
+ * a sakktáblát reprezentáló osztály
+ * egy 8x8-as rácsban ('grid') tárolja a 'Piece' objektumokat
+ * felelős a bábuk elhelyezéséért (setPieceAt), mozgatásáért és levételéért (removePieceAt)
+ * nyilvántartja az utolsó lépést (lastMove) <-- ELÉG fontos az en passant szabályhoz
+ * segédfüggvényt biztosít az útvonal tisztaságának ellenőrzésére (isPathClear) amit a bábuk használnak
+ */
 public class Board implements Serializable {
     private static final long serialVersionUID = 1L;
 

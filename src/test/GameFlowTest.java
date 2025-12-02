@@ -8,6 +8,7 @@ import java.util.Stack;
 public class GameFlowTest {
 
     @Test
+    // ellenőrzi a játék kezdeti állapotát
     public void testInitialGameState() {
         Game game = new Game();
         assertTrue("White should start first", game.isWhiteTurn());
@@ -16,27 +17,30 @@ public class GameFlowTest {
     }
 
     @Test
+    // ellenőrzi a körök váltakozását
     public void testTurnAlternation() {
         Game game = new Game();
         
-        // White moves pawn (0,6) -> (0,5)
+        // világos gyalog lépése (0,6) -> (0,5)
         assertTrue(game.makeMove(0, 6, 0, 5));
         assertFalse("Should be Black's turn", game.isWhiteTurn());
         
-        // Black moves pawn (0,1) -> (0,2)
+        // sötét gyalog lépése (0,1) -> (0,2)
         assertTrue(game.makeMove(0, 1, 0, 2));
         assertTrue("Should be White's turn", game.isWhiteTurn());
     }
 
     @Test
+    // ellenőrzi az érvénytelen lépéseket (nem a te köröd van)
     public void testInvalidTurnMove() {
         Game game = new Game();
-        // Try moving Black piece on White's turn
+        // sötét bábuval próbál lépni világos körében
         assertFalse("Black cannot move on White's turn", game.makeMove(0, 1, 0, 2));
         assertTrue("Turn should remain White", game.isWhiteTurn());
     }
 
     @Test
+    // ellenőrzi a lépéselőzményeket
     public void testMoveHistory() {
         Game game = new Game();
         game.makeMove(0, 6, 0, 5);
@@ -53,9 +57,10 @@ public class GameFlowTest {
     }
     
     @Test
+    // ellenőrzi a tábla alaphelyzetbe állítását
     public void testBoardReset() {
         Game game = new Game();
-        game.makeMove(0, 6, 0, 5); // Move a piece
+        game.makeMove(0, 6, 0, 5); // lépés végrehajtása
         game.resetBoard();
         
         assertTrue("Turn reset to White", game.isWhiteTurn());
@@ -69,13 +74,14 @@ public class GameFlowTest {
     }
     
     @Test
+    // ellenőrzi az ütés logikáját
     public void testCaptureLogic() {
         Game game = new Game();
         Board board = game.getBoard();
         
-        // Manually setup a capture scenario for easier testing
-        // Let's override standard board setup for this specific test if possible
-        // Since Game re-inits board in constructor, we can manipulate it after.
+        // manuális ütés szituáció beállítása a teszteléshez
+        // felülírjuk a standard tábla beállítást ehhez a teszthez
+        // mivel a Game konstruktora újrainicializálja a táblát, utána módosíthatjuk
         
         board.clear();
         Pawn whitePawn = new Pawn(4, 4, true);
@@ -83,7 +89,7 @@ public class GameFlowTest {
         board.setPieceAt(4, 4, whitePawn);
         board.setPieceAt(3, 3, blackPawn);
         
-        // Force turns if needed, but default is White.
+        // kényszerített körök ha szükséges, de alapértelmezett a világos
         assertTrue(game.makeMove(4, 4, 3, 3));
         
         Stack<Move> history = game.getMoveHistory();
@@ -91,7 +97,7 @@ public class GameFlowTest {
         assertNotNull("Captured piece recorded", move.getCapturedPiece());
         assertEquals("Captured correct piece", blackPawn, move.getCapturedPiece());
         
-        assertNull("Captured piece removed from board", board.getPieceAt(4, 4)); // Old spot empty
+        assertNull("Captured piece removed from board", board.getPieceAt(4, 4)); // régi hely üres
         assertEquals("Capturing piece moved", whitePawn, board.getPieceAt(3, 3));
     }
 }

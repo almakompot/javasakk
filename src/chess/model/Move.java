@@ -2,6 +2,12 @@ package chess.model;
 
 import java.io.Serializable;
 
+/**
+ * egy sakk-lépés adatait tároló osztály
+ * rögzíti a lépés kezdő- és végpontját, valamint az esetlegesen leütött bábut ('capturedPiece')
+ * jelzi, ha a lépés sakkot ('isCheck') vagy mattot ('isCheckmate') eredményezett
+ * ezeket az objektumokat tárolja a 'Game' a lépéstörténetben, és ezek jelennek meg a HistoryPanel-en
+ */
 public class Move implements Serializable {
     private static final long serialVersionUID = 1L;
     

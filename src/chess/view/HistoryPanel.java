@@ -7,6 +7,11 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.Stack;
 
+/**
+ * a lépéstörténetet megjelenítő panel
+ * egy táblázatban ('JTable') listázza a megtett lépéseket (kör száma, white move, black move)
+ * a 'Move' objektumok 'toString' reprezentációját használja a megjelenítéshez
+ */
 public class HistoryPanel extends JPanel {
     private JTable table;
     private DefaultTableModel tableModel;

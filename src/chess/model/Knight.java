@@ -1,5 +1,12 @@
 package chess.model;
 
+/**
+ * a huszár (Knight) osztálya
+ * a 'Piece' osztályból származik
+ * "L" alakban lép (2-t egy irányba, majd 1-et merőlegesen)
+ * az egyetlen figura, amely átugorhat más bábukat, ezért NEM használja az 'isPathClear'-t!
+ *          ^^ ez nagyon gigachad move, beengedném Aghartába is
+ */
 public class Knight extends Piece {
     private static final long serialVersionUID = 1L;
 

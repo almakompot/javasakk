@@ -7,137 +7,143 @@ import static org.junit.Assert.*;
 public class SpecialRulesTest {
 
     @Test
+    // ellenőrzi a menet közbeni ütést (en passant) világosra
     public void testEnPassantWhite() {
         Board board = new Board();
         
-        // 1. Setup: White pawn at (3, 3), Black pawn at (4, 1)
-        Pawn whitePawn = new Pawn(3, 3, true); // Row 3 (0-based from top? No, Row 0 is top, 7 is bottom)
-        // White pawns start at row 6. Moving up decreases Y.
-        // So row 3 is correct for "has moved forward 3 steps".
+        // 1. beállítás: világos gyalog a (3, 3)-on, sötét gyalog a (4, 1)-en
+        Pawn whitePawn = new Pawn(3, 3, true); // 3. sor (0-tól fentről? nem, a 0 a teteje, 7 az alja)
+        // a világos gyalogok a 6. sorról indulnak. felfelé mozogva csökken az y.
+        // tehát a 3. sor helyes az "előre lépett 3-at" állapothoz.
         
-        // Setup Black pawn at start pos to do double jump
-        Pawn blackPawn = new Pawn(4, 1, false); 
+        // sötét gyalog beállítása a kezdőpozícióba a dupla lépéshez
+        Pawn blackPawn = new Pawn(4, 1, false);
         
         board.setPieceAt(3, 3, whitePawn);
         board.setPieceAt(4, 1, blackPawn);
         
-        // 2. Black pawn moves double step (4,1 -> 4,3) landing next to white pawn
-        // We need to simulate this via Game or manually setting last move
+        // 2. a sötét gyalog duplát lép (4,1 -> 4,3) a világos gyalog mellé érkezve
+        // ezt szimulálnunk kell a Game-en keresztül vagy kézzel beállítani az utolsó lépést
         board.setPieceAt(4, 3, blackPawn);
         board.removePieceAt(4, 1);
         Move lastMove = new Move(4, 1, 4, 3, null);
         board.setLastMove(lastMove);
         
-        // 3. White pawn should be able to capture en passant to (4, 2)
-        assertTrue("White should be able to capture en passant", 
+        // 3. a világos gyalognak képesnek kell lennie en passant ütésre a (4, 2)-re
+        assertTrue("White should be able to capture en passant",
                    whitePawn.isValidMove(board, 4, 2));
     }
 
     @Test
+    // ellenőrzi a menet közbeni ütést (en passant) sötétre
     public void testEnPassantBlack() {
         Board board = new Board();
         
-        // Black pawn at (4, 4)
+        // sötét gyalog a (4, 4)-en
         Pawn blackPawn = new Pawn(4, 4, false);
         board.setPieceAt(4, 4, blackPawn);
         
-        // White pawn moves double step from (3, 6) to (3, 4)
+        // a világos gyalog duplát lép (3, 6)-ról (3, 4)-re
         Pawn whitePawn = new Pawn(3, 6, true);
         board.setPieceAt(3, 6, whitePawn);
         
-        // Move white pawn
+        // világos gyalog mozgatása
         board.setPieceAt(3, 4, whitePawn);
         board.removePieceAt(3, 6);
         Move lastMove = new Move(3, 6, 3, 4, null);
         board.setLastMove(lastMove);
         
-        // Black pawn should capture to (3, 5)
-        // Black moves down (+1 Y). Diagonal capture from (4,4) to (3,5).
-        assertTrue("Black should be able to capture en passant", 
+        // a sötét gyalognak ütnie kell a (3, 5)-re
+        // sötét lefelé mozog (+1 y). átlós ütés (4,4)-ről (3,5)-re.
+        assertTrue("Black should be able to capture en passant",
                    blackPawn.isValidMove(board, 3, 5));
     }
 
     @Test
+    // ellenőrzi a lejárt en passant lehetőséget
     public void testEnPassantExpired() {
         Board board = new Board();
         
         Pawn whitePawn = new Pawn(3, 3, true);
-        Pawn blackPawn = new Pawn(4, 3, false); // Already moved
+        Pawn blackPawn = new Pawn(4, 3, false); // már lépett
         
         board.setPieceAt(3, 3, whitePawn);
         board.setPieceAt(4, 3, blackPawn);
         
-        // Last move was NOT the double step of the black pawn adjacent
-        // Maybe it was some other move
+        // az utolsó lépés NEM a szomszédos sötét gyalog dupla lépése volt
+        // talán valami más lépés volt
         Move lastMove = new Move(0, 0, 0, 1, null);
         board.setLastMove(lastMove);
         
-        assertFalse("En Passant should only be valid immediately after double step", 
+        assertFalse("En Passant should only be valid immediately after double step",
                     whitePawn.isValidMove(board, 4, 2));
     }
 
     @Test
+    // ellenőrzi a g5h5 en passant szituációt
     public void testEnPassantWhiteG5H5() {
         Board board = new Board();
         
-        // 1. Setup: White pawn at G5 (6, 3)
-        // Rank 5 corresponds to index 3 (since 0 is top/Rank 8, 7 is bottom/Rank 1)
-        // G is index 6
+        // 1. beállítás: világos gyalog a g5-ön (6, 3)
+        // az 5. sor a 3-as indexnek felel meg (mivel 0 a teteje/8. sor, 7 az alja/1. sor)
+        // a g a 6-os index
         Pawn whitePawn = new Pawn(6, 3, true);
         board.setPieceAt(6, 3, whitePawn);
         
-        // 2. Black pawn just moved double step to H5 (7, 3)
-        // Origin was H7 (7, 1)
+        // 2. a sötét gyalog éppen duplát lépett h5-re (7, 3)
+        // az eredet a h7 (7, 1) volt
         Pawn blackPawn = new Pawn(7, 3, false);
         board.setPieceAt(7, 3, blackPawn);
         
-        // Set the last move to represent the black pawn's double step
+        // az utolsó lépés beállítása a sötét gyalog dupla lépésének reprezentálására
         Move lastMove = new Move(7, 1, 7, 3, null);
         board.setLastMove(lastMove);
         
-        // 3. White pawn captures en passant to H6 (7, 2)
-        // Moving to H6 means x=7, y=2 (since white moves up, decreasing y index)
+        // 3. a világos gyalog en passant üt a h6-ra (7, 2)
+        // a h6-ra lépés azt jelenti, hogy x=7, y=2 (mivel a világos felfelé mozog, csökkentve az y indexet)
         assertTrue("White pawn at G5 should be able to capture en passant to H6",
                    whitePawn.isValidMove(board, 7, 2));
     }
 
     @Test
+    // ellenőrzi az en passant-t valós játék forgatókönyvben
     public void testEnPassantRealGameScenario() {
         Game game = new Game();
         
-        // 1. White: g2 -> g4 (6,6 -> 6,4)
+        // 1. világos: g2 -> g4 (6,6 -> 6,4)
         assertTrue(game.makeMove(6, 6, 6, 4));
         
-        // 2. Black: a7 -> a6 (0,1 -> 0,2) - waiting move
+        // 2. sötét: a7 -> a6 (0,1 -> 0,2) - várakozó lépés
         assertTrue(game.makeMove(0, 1, 0, 2));
         
-        // 3. White: g4 -> g5 (6,4 -> 6,3)
+        // 3. világos: g4 -> g5 (6,4 -> 6,3)
         assertTrue(game.makeMove(6, 4, 6, 3));
         
-        // 4. Black: h7 -> h5 (7,1 -> 7,3) - Double step
+        // 4. sötét: h7 -> h5 (7,1 -> 7,3) - dupla lépés
         assertTrue(game.makeMove(7, 1, 7, 3));
         
-        // Check if last move is recorded correctly
+        // ellenőrzi, hogy az utolsó lépés helyesen van-e rögzítve
         Move last = game.getBoard().getLastMove();
         assertEquals(7, last.getStartX());
         assertEquals(1, last.getStartY());
         assertEquals(7, last.getEndX());
         assertEquals(3, last.getEndY());
         
-        // 5. White attempts En Passant: g5 -> h6 (6,3 -> 7,2)
-        // Note: White moves UP (decreasing Y). Target is (7, 2).
+        // 5. világos en passant-t kísérel meg: g5 -> h6 (6,3 -> 7,2)
+        // megjegyzés: a világos FELFELÉ mozog (csökkenő Y). a cél (7, 2).
         assertTrue("En Passant move should be valid", game.makeMove(6, 3, 7, 2));
         
-        // Verify capture
-        assertNull(game.getBoard().getPieceAt(7, 3)); // Black pawn should be gone
-        assertNotNull(game.getBoard().getPieceAt(7, 2)); // White pawn should be there
+        // ütés ellenőrzése
+        assertNull(game.getBoard().getPieceAt(7, 3)); // sötét gyalognak el kell tűnnie
+        assertNotNull(game.getBoard().getPieceAt(7, 2)); // világos gyalognak ott kell lennie
     }
 
     @Test
+    // ellenőrzi az en passant feltételeinek részleteit
     public void testEnPassantConditionDetails() {
         Board board = new Board();
-        Pawn whitePawn = new Pawn(6, 3, true); // G5
-        Pawn blackPawn = new Pawn(7, 3, false); // H5
+        Pawn whitePawn = new Pawn(6, 3, true); // g5
+        Pawn blackPawn = new Pawn(7, 3, false); // h5
         
         board.setPieceAt(6, 3, whitePawn);
         board.setPieceAt(7, 3, blackPawn);
@@ -145,7 +151,7 @@ public class SpecialRulesTest {
         Move lastMove = new Move(7, 1, 7, 3, null);
         board.setLastMove(lastMove);
         
-        // Debugging preconditions for isValidMove
+        // előfeltételek hibakeresése az isValidMove-hoz
         Piece lastMovedPiece = board.getPieceAt(lastMove.getEndX(), lastMove.getEndY());
         assertNotNull("Last moved piece should be found at dest", lastMovedPiece);
         assertEquals("Last moved piece should be Pawn", "Pawn", lastMovedPiece.getType());
@@ -157,74 +163,76 @@ public class SpecialRulesTest {
     }
 
     @Test
+    // ellenőrzi az en passant-t a bal szélen
     public void testEnPassantLeftEdgeSequence() {
         Game game = new Game();
         
-        // 1. White a2 -> a4 (0,6 -> 0,4)
+        // 1. világos a2 -> a4 (0,6 -> 0,4)
         assertTrue("Move 1 White", game.makeMove(0, 6, 0, 4));
         
-        // 2. Black a7 -> a6 (0,1 -> 0,2)
+        // 2. sötét a7 -> a6 (0,1 -> 0,2)
         assertTrue("Move 1 Black", game.makeMove(0, 1, 0, 2));
         
-        // 3. White a4 -> a5 (0,4 -> 0,3)
+        // 3. világos a4 -> a5 (0,4 -> 0,3)
         assertTrue("Move 2 White", game.makeMove(0, 4, 0, 3));
         
-        // 4. Black b7 -> b5 (1,1 -> 1,3) - Double step adjacent to a5
+        // 4. sötét b7 -> b5 (1,1 -> 1,3) - dupla lépés az a5 mellett
         assertTrue("Move 2 Black", game.makeMove(1, 1, 1, 3));
         
-        // 5. White attempts En Passant: a5 -> b6 (0,3 -> 1,2)
-        // Target is x=1, y=2
+        // 5. világos en passant-t kísérel meg: a5 -> b6 (0,3 -> 1,2)
+        // a cél x=1, y=2
         assertTrue("En Passant a5->b6 should be valid", game.makeMove(0, 3, 1, 2));
         
-        // Verify capture
+        // ütés ellenőrzése
         assertNull("Black pawn at b5 should be gone", game.getBoard().getPieceAt(1, 3));
         assertNotNull("White pawn should be at b6", game.getBoard().getPieceAt(1, 2));
     }
 
     @Test
+    // ellenőrzi az en passant-t egy pontos képernyőkép forgatókönyv alapján
     public void testEnPassantExactScreenshotScenario() {
         Game game = new Game();
         
-        // 1. White: g2 -> g4
+        // 1. világos: g2 -> g4
         assertTrue(game.makeMove(6, 6, 6, 4));
         
-        // 1. Black: g7 -> g6
+        // 1. sötét: g7 -> g6
         assertTrue(game.makeMove(6, 1, 6, 2));
         
-        // 2. White: g4 -> g5
+        // 2. világos: g4 -> g5
         assertTrue(game.makeMove(6, 4, 6, 3));
         
-        // 2. Black: h7 -> h5
+        // 2. sötét: h7 -> h5
         assertTrue(game.makeMove(7, 1, 7, 3));
         
-        // Verify board state
+        // tábla állapotának ellenőrzése
         Board board = game.getBoard();
-        // White Pawn at G5 (6, 3)
+        // világos gyalog a g5-ön (6, 3)
         Piece whitePawn = board.getPieceAt(6, 3);
         assertNotNull(whitePawn);
         assertEquals("Pawn", whitePawn.getType());
         assertTrue(whitePawn.isWhite());
         
-        // Black Pawn at H5 (7, 3)
+        // sötét gyalog a h5-ön (7, 3)
         Piece blackPawnH5 = board.getPieceAt(7, 3);
         assertNotNull(blackPawnH5);
         assertEquals("Pawn", blackPawnH5.getType());
         assertFalse(blackPawnH5.isWhite());
         
-        // Black Pawn at G6 (6, 2)
+        // sötét gyalog a g6-on (6, 2)
         Piece blackPawnG6 = board.getPieceAt(6, 2);
         assertNotNull(blackPawnG6);
         assertEquals("Pawn", blackPawnG6.getType());
         assertFalse(blackPawnG6.isWhite());
         
-        // Verify Last Move is H7 -> H5
+        // utolsó lépés ellenőrzése h7 -> h5
         Move lastMove = board.getLastMove();
-        assertEquals(7, lastMove.getStartX()); // H
+        assertEquals(7, lastMove.getStartX()); // h
         assertEquals(1, lastMove.getStartY()); // 7
-        assertEquals(7, lastMove.getEndX());   // H
+        assertEquals(7, lastMove.getEndX());   // h
         assertEquals(3, lastMove.getEndY());   // 5
         
-        // 3. White attempts En Passant: g5 -> h6 (6, 3 -> 7, 2)
+        // 3. világos en passant-t kísérel meg: g5 -> h6 (6, 3 -> 7, 2)
         assertTrue("En Passant should be valid in screenshot scenario",
                    game.makeMove(6, 3, 7, 2));
     }

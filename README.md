@@ -1,40 +1,80 @@
-# Java Chess Game
+# Java Sakk Játék
 
-A simple Chess game implementation in Java using Swing for the GUI.
+Egy egyszerű sakkp Java nyelven, Swing grafikus felülettel.
 
-## Project Structure
+## Projekt Szerkezete
 
-The project follows the MVC (Model-View-Controller) pattern:
+A projekt az MVC (Model-View-Controller) tervezési mintát követi:
 
-- **src/chess/model**: Contains the game logic and data structures.
-  - `Game`: Manages the game state, turns, and move validation.
-  - `Board`: Represents the chess board and piece placement.
-  - `Piece` and subclasses (King, Queen, Rook, Bishop, Knight, Pawn): Define piece behavior and movement rules.
-- **src/chess/view**: Contains the GUI components.
-  - `ChessFrame`: The main window of the application.
-  - `BoardPanel`: Renders the chess board and handles user input.
-  - `HistoryPanel`: Displays the history of moves.
+- **src/chess/model**: A játék logikáját és adatszerkezeteit tartalmazza
+  - `Game`: Kezeli a játékállapotot, a köröket, a szabályok ellenőrzését (sakk, matt, patt)
+  - `Board`: A sakktábla reprezentációja és a bábuk elhelyezkedése
+  - `Piece` és alosztályai (King, Queen, Rook, Bishop, Knight, Pawn): A bábuk mozgási szabályait definiálják
+- **src/chess/view**: A grafikus felhasználói felület (GUI) elemei
+  - `ChessFrame`: Az alkalmazás főablaka
+  - `BoardPanel`: Kirajzolja a sakktáblát és kezeli a felhasználói bevitelt (kattintások)
+  - `HistoryPanel`: Megjeleníti a lépések történetét
 - **src/chess/controller**:
-  - `GameController`: Bridges the model and view.
+  - `GameController`: Összeköti a modellt és a nézetet, vezérli a játékmenetet
+- **src/chess/util**: Segédosztályok
+  - `GameStorage`: A játékállás mentéséért és betöltéséért felelős (szerializáció)
+  - `Settings`: Beállítások kezelése
 
-## Features
+## Funkciók
 
-- Standard chess rules and piece movements.
-- Turn-based gameplay.
-- Move validation (including check detection).
-- Move history tracking.
-- GUI interface.
+- **Teljes sakk szabályrendszer**:
+  - Szabályos bábmozgások
+  - Sakk (Check), Matt (Checkmate) és Patt (Stalemate) felismerése
+  - Speciális lépések: Sáncolás (Castling) és Menet közbeni ütés (En Passant)
+- **Játékmenet**:
+  - Körökre osztott játék (Fehér és Fekete)
+  - Lépésvalidáció (nem lehet sakkba lépni, stb.)
+- **Kényelmi funkciók**:
+  - **Lépéselőzmények**: A jobb oldali panelen követhető a játék menete
+  - **Mentés és Betöltés**: A játékállás bármikor elmenthető és visszatölthető
+  - **Automatikus mentés**: A játék végén (matt vagy patt esetén) a program automatikusan elmenti az eredményt a `games` mappába
+  - **Tábla forgatása**: Beállítható, hogy a tábla automatikusan megforduljon az aktuális játékos szemszögébe ("Beállítások" menü)
 
-## How to Run
+## Futtatás
 
-Compile the source code and run the `GameController`.
+A forráskód lefordítása és a `GameController` futtatása szükséges.
+
+Parancssorból (a projekt gyökérkönyvtárából):
 
 ```bash
-javac src/chess/**/*.java
-java -cp src chess.controller.GameController
+# Fordítás
+javac -d bin src/chess/**/*.java
+
+# Futtatás
+java -cp bin chess.controller.GameController
 ```
-*(Note: You may need to adjust the classpath depending on your setup)*
 
-## Recent Updates
+*(Megjegyzés: A parancsok környezettől függően eltérhetnek, győződj meg róla, hogy a Java JDK telepítve van.)*
 
-- **Fixed Critical Bug in Check Detection**: Resolved an issue where a player could make a move that left their King in check (specifically in "revealed check" scenarios). The game now correctly validates that any move made must not result in the current player's King being under attack.
+## Tesztelés
+
+A projekt átfogó *JUnit 4* teszteket tartalmaz a `src/test` könyvtárban, amelyek a játék logikáját, a szabályrendszert és a speciális eseteket ellenőrzik.
+
+A tesztek futtatásához szükséges könyvtárak megtalálhatók a `lib` mappában:
+- `junit-4.13.2.jar`
+- `hamcrest-core-1.3.jar`
+
+### Tesztek futtatása parancssorból
+
+```bash
+# 1. Fordítsuk le a teszteket (és a forráskódot, ha még nincs)
+javac -cp "lib/junit-4.13.2.jar;src" -d bin src/test/*.java src/chess/**/*.java
+
+# 2. Futtassuk a teszteket (pl. a ChessTests osztályt)
+java -cp "lib/junit-4.13.2.jar;lib/hamcrest-core-1.3.jar;bin" org.junit.runner.JUnitCore test.ChessTests
+```
+
+### Fontosabb tesztesetek
+- **ChessTests**: Általános egységtesztek (tábla, alapvető lépések)
+- **CastlingTest**: Sáncolás szabályainak ellenőrzése
+- **PieceMovementTest**: Egyedi bábuk mozgásának részletes tesztelése
+- **SpecialRulesTest**: En Passant és egyéb speciális szabályok
+- **GameFlowTest**: Játékmenet, körök váltása
+## UML Diagram
+
+![UML Diagram](uml_foto.png)

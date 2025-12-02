@@ -12,9 +12,16 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
+/**
+ * a Controller az MVC architektúrában
+ * összeköti a Modellt ('Game') és a Nézetet ('ChessFrame')
+ * kezeli a felhasználói interakciókat (egérkattintás, menü) és frissíti a játékállapotot
+ * implementálja a 'MoveListener'-t a tábla eseményeinek figyelésére
+ * felelős a játék save/load-jáért ('GameStorage') és a beállítások kezeléséért ('Settings')
+ */
 public class GameController implements BoardPanel.MoveListener {
-    private Game game;
-    private ChessFrame view;
+    private Game game; // a játék modellje, logikája
+    private ChessFrame view; 
     private Settings settings;
 
     public GameController() {
@@ -58,8 +65,8 @@ public class GameController implements BoardPanel.MoveListener {
             view.refresh();
             checkGameState();
         } else {
-            // érvénytelen lépés - esetleg hang lejátszása vagy semmi teendő (szabványos sakk gui viselkedés)
-            // view.showMessage("Invalid Move");
+            // érvénytelen lépés - semmi teendő (bázisolt sakk gui viselkedés)
+            view.showMessage("Invalid Move! #deniedEntryToAgartha");
         }
     }
 
@@ -83,7 +90,7 @@ public class GameController implements BoardPanel.MoveListener {
 
     /**
      * automatikusan elmenti a játékot a 'games' mappába.
-     * a fájlnév tartalmazza az aktuális időbélyeget és a megadott utótagot (pl. a győztest).
+     * a fájlnév tartalmazza az aktuális időbélyeget és a megadott suffixet (pl. a győztest).
      */
     private void autoSaveGame(String suffix) {
         File gamesDir = new File("games");
@@ -101,7 +108,7 @@ public class GameController implements BoardPanel.MoveListener {
         try {
             GameStorage.saveGame(game, file);
         } catch (IOException e) {
-            e.printStackTrace(); // csendes naplózás vagy hiba megjelenítése, ha kritikus
+            e.printStackTrace(); // csendes naplózás, ha ha kritikus akkor meg a hiba megjelenítése
         }
     }
 
@@ -126,8 +133,8 @@ public class GameController implements BoardPanel.MoveListener {
     }
 
     /**
-     * betölt egy mentett játékállást egy fájlból.
-     * a sikeres betöltés után frissíti a nézetet és a kontrollert az új játékállapothoz.
+     * betölt egy mentett játékállást egy fájlból
+     * sikeres betöltés után frissíti a nézetet és a kontrollert az új játékállapothoz
      */
     public void loadGame() {
         JFileChooser fileChooser = new JFileChooser();
@@ -154,6 +161,10 @@ public class GameController implements BoardPanel.MoveListener {
     }
     
     public static void main(String[] args) {
+        // swing componentek nem szálbiztosak, 
+        // ezért a GUI initet így kell indítani 
+        // invokeLater: "pls run this constructor ASAP on an EDT"
         SwingUtilities.invokeLater(() -> new GameController());
+        
     }
 }

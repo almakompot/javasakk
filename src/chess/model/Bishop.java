@@ -1,5 +1,11 @@
 package chess.model;
 
+/**
+ * a futó (Bishop) osztálya
+ * a 'Piece' osztályból származik
+ * átlósan léphet bármennyit 
+ * használja a 'Board' osztály 'isPathClear' metódusát
+ */
 public class Bishop extends Piece {
     private static final long serialVersionUID = 1L;
 

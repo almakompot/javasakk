@@ -1,5 +1,11 @@
 package chess.model;
 
+/**
+ * a vezér (Queen) sakkfigura osztálya
+ * a 'Piece' osztályból származik
+ * bármennyit léphet vízszintesen, függőlegesen vagy átlósan (amíg nem ütközik akadályba)
+ * kapcsolódik a 'Board' osztályhoz, használja a 'Board' osztály 'isPathClear' metódusát
+ */
 public class Queen extends Piece {
     private static final long serialVersionUID = 1L;
 
